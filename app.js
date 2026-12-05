@@ -30,43 +30,14 @@ $("auth-form").addEventListener("submit", async (event) => {
     if ((window.authMode || mode) === "signup") {
       const { error } = await supabase.auth.signUp({ email, password });
       if (error) throw error;
-      message("auth-message", "¡Cuenta creada! Revisa tu correo y pulsa el enlace de confirmación de Supabase. Después vuelve aquí e inicia sesión.");
+      message("auth-message", "Cuenta creada. Ya puedes entrar a nuestros recuerdos.");
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) {
-        if (error.code === "email_not_confirmed" || error.message?.toLowerCase().includes("email not confirmed")) {
-          $("resend-confirmation").classList.remove("hidden");
-        }
-        throw error;
-      }
+      if (error) throw error;
     }
   } catch (error) {
     message("auth-message", error.message || "No se pudo completar la operación.");
   } finally { $("auth-submit").disabled = false; }
-});
-
-$("resend-confirmation").addEventListener("click", async () => {
-  const email = $("email").value.trim();
-  if (!email) {
-    message("auth-message", "Escribe primero tu correo electrónico.");
-    return;
-  }
-  const button = $("resend-confirmation");
-  button.disabled = true;
-  message("auth-message", "Enviando un nuevo correo de confirmación...");
-  try {
-    const { error } = await supabase.auth.resend({
-      type: "signup",
-      email,
-      options: { emailRedirectTo: window.location.origin + window.location.pathname }
-    });
-    if (error) throw error;
-    message("auth-message", "Solicitud enviada. Revisa tu bandeja de entrada y spam; utiliza el correo más reciente.");
-  } catch (error) {
-    message("auth-message", error.message || "No se pudo reenviar el correo.");
-  } finally {
-    button.disabled = false;
-  }
 });
 
 $("logout").addEventListener("click", async () => { await supabase.auth.signOut(); });
@@ -93,7 +64,7 @@ async function loadProfile(user) {
   if (!data) throw new Error("No se ha encontrado tu perfil. Contacta con Ian.");
   profileActive = data.active === true;
   isAdmin = data.role === "admin";
-  if (!profileActive) throw new Error("Tu cuenta todavía no está habilitada. Si ya confirmaste tu correo, contacta con el administrador.");
+  if (!profileActive) throw new Error("Tu cuenta todavía no está habilitada. Contacta con el administrador.");
 }
 
 async function loadMemories() {
