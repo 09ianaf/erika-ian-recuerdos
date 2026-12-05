@@ -153,6 +153,7 @@ function updateExtraFields() {
   $("place-fields").classList.toggle("hidden", kind !== "place");
 }
 $("cancel-edit").addEventListener("click", resetMemoryForm);
+$("pick-location").addEventListener("click", () => { if (!isAdmin || visitorPreview) return; if ($("memory-type").value !== "place") $("memory-type").value = "place"; updateExtraFields(); mapPickMode = true; message("map-hint","Modo selección: pulsa en el mapa para colocar la marca."); showScreen("map"); message("map-hint","Modo selección: pulsa en el mapa para colocar la marca."); });
 function resetMemoryForm() {
   $("memory-form").reset();
   $("memory-id").value = "";
@@ -205,12 +206,6 @@ function renderMapMarkers() {
 $("screen-map").addEventListener("click", e => {
   if (e.target.closest(".map-pick-trigger")) return;
 });
-document.querySelectorAll('[data-screen="map"]').forEach(el => el.addEventListener("click", () => {
-  if (isAdmin && !visitorPreview && $("memory-type").value === "place" && !$("screen-admin").classList.contains("hidden")) {
-    mapPickMode = true;
-    message("map-hint","Modo selección: pulsa en el mapa para colocar la marca.");
-  }
-}));
 
 async function loadMemories() {
   const { data, error } = await supabase.from("memories").select("*").order("memory_date",{ascending:false});
