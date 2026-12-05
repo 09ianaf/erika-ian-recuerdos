@@ -5,7 +5,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text,
   role text not null default 'viewer' check (role in ('admin','viewer')),
-  active boolean not null default false,
+  active boolean not null default true,
   created_at timestamptz not null default now()
 );
 
@@ -27,7 +27,7 @@ returns trigger language plpgsql security definer set search_path = ''
 as $$
 begin
   insert into public.profiles (id, email, role, active)
-  values (new.id, new.email, 'viewer', false);
+  values (new.id, new.email, 'viewer', true);
   return new;
 end;
 $$;
@@ -99,9 +99,6 @@ drop policy if exists "admin deletes photos" on storage.objects;
 create policy "admin deletes photos" on storage.objects
 for delete to authenticated using (bucket_id = 'memory-photos' and public.is_site_admin());
 
--- PASO DE ACTIVACIÓN DEL ADMIN:
--- Después de registrarte en la web, sustituye tu correo y ejecuta:
--- update public.profiles set role = 'admin', active = true where email = 'TU_CORREO';
---
--- Para activar la cuenta de Erika después de que se registre:
--- update public.profiles set active = true, role = 'viewer' where email = 'CORREO_DE_ERIKA';
+-- Las cuentas nuevas son viewer y active=true. El acceso requiere confirmar
+-- el correo en Supabase Auth. Solo el administrador puede modificar recuerdos.
+-- Mantén el correo del administrador con role='admin'.
