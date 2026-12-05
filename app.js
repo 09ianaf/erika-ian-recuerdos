@@ -72,14 +72,18 @@ async function loadMemories() {
   memories = data || [];
   renderMemories();
 }
-function renderMemories() {
+async function renderMemories() {
   const photos = memories.filter(m => m.kind === "photo" || m.kind === "video");
   $("gallery").innerHTML = "";
   if (!photos.length) $("gallery").innerHTML = '<p class="empty-state">Todavía no hay recuerdos. Pronto llenaremos este espacio. ♡</p>';
   photos.forEach(m => {
     const card = document.createElement("article");
     card.className = "memory-card";
-    const image = m.image_url ? '<img loading="lazy" src="' + escapeAttr(m.image_url) + '" alt="">' : '<div class="map-placeholder">♡</div>';
+    let image = '<div class="map-placeholder">♡</div>';
+    if (m.image_url) {
+      const { data: signed } = await supabase.storage.from("memory-photos").createSignedUrl(m.image_url, 3600);
+      if (signed?.signedUrl) image = '<img loading="lazy" src="' + escapeAttr(signed.signedUrl) + '" alt="">';
+    }
     const link = m.kind === "video" && m.video_url ? '<p><a target="_blank" rel="noopener" href="' + escapeAttr(m.video_url) + '">Ver vídeo ↗</a></p>' : "";
     card.innerHTML = image + '<h3>' + escapeHtml(m.title) + '</h3><p class="memory-date">' + formatDate(m.memory_date) + '</p><p>' + escapeHtml(m.description || "") + '</p>' + link;
     $("gallery").appendChild(card);
@@ -118,8 +122,7 @@ $("memory-form").addEventListener("submit", async (event) => {
       const path = currentUser.id + "/" + crypto.randomUUID() + "." + ext;
       const { error: uploadError } = await supabase.storage.from("memory-photos").upload(path, file, {upsert:false});
       if (uploadError) throw uploadError;
-      const { data } = supabase.storage.from("memory-photos").getPublicUrl(path);
-      imageUrl = data.publicUrl;
+      imageUrl = path;
     }
     const kind = $("memory-type").value;
     const payload = {
