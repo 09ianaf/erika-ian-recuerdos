@@ -17,15 +17,19 @@ Deno.serve(async (req) => {
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const publishableKeys = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+    const secretKeys = Deno.env.get("SUPABASE_SECRET_KEYS");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const publishableKey = publishableKeys ? JSON.parse(publishableKeys).default : anonKey;
+    const secretKey = secretKeys ? JSON.parse(secretKeys).default : serviceKey;
     const adminPassword = Deno.env.get("ADMIN_MODE_PASSWORD");
-    if (!supabaseUrl || !anonKey || !serviceKey || !adminPassword) {
+    if (!supabaseUrl || !publishableKey || !secretKey || !adminPassword) {
       throw new Error("Faltan secretos de configuración de la función.");
     }
 
     const token = authHeader.slice("Bearer ".length);
-    const authClient = createClient(supabaseUrl, anonKey, {
+    const authClient = createClient(supabaseUrl, publishableKey, {
       global: { headers: { Authorization: authHeader } },
       auth: { persistSession:false, autoRefreshToken:false }
     });
@@ -35,7 +39,7 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json();
-    const adminClient = createClient(supabaseUrl, serviceKey, {
+    const adminClient = createClient(supabaseUrl, secretKey, {
       auth: { persistSession:false, autoRefreshToken:false }
     });
 
