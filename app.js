@@ -30,7 +30,7 @@ $("auth-form").addEventListener("submit", async (event) => {
     if ((window.authMode || mode) === "signup") {
       const { error } = await supabase.auth.signUp({ email, password });
       if (error) throw error;
-      message("auth-message", "Cuenta creada. Espera a que Ian active tu acceso y confirma el correo si te lo solicita.");
+      message("auth-message", "¡Cuenta creada! Revisa tu correo y pulsa el enlace de confirmación de Supabase. Después vuelve aquí e inicia sesión.");
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
@@ -64,7 +64,7 @@ async function loadProfile(user) {
   if (!data) throw new Error("No se ha encontrado tu perfil. Contacta con Ian.");
   profileActive = data.active === true;
   isAdmin = data.role === "admin";
-  if (!profileActive) throw new Error("Tu cuenta está pendiente de aprobación. Pídele a Ian que active tu acceso.");
+  if (!profileActive) throw new Error("Tu cuenta todavía no está habilitada. Si ya confirmaste tu correo, contacta con el administrador.");
 }
 
 async function loadMemories() {
