@@ -10,6 +10,7 @@ let memories = [];
 function message(id, text) { $(id).textContent = text || ""; }
 function setMode(next) {
   mode = next;
+  window.authMode = next;
   $("show-login").classList.toggle("active", mode === "login");
   $("show-signup").classList.toggle("active", mode === "signup");
   $("auth-submit").textContent = mode === "login" ? "Entrar a nuestros recuerdos" : "Crear mi cuenta";
@@ -26,7 +27,7 @@ $("auth-form").addEventListener("submit", async (event) => {
   $("auth-submit").disabled = true;
   message("auth-message", "Un momento...");
   try {
-    if (mode === "signup") {
+    if ((window.authMode || mode) === "signup") {
       const { error } = await supabase.auth.signUp({ email, password });
       if (error) throw error;
       message("auth-message", "Cuenta creada. Espera a que Ian active tu acceso y confirma el correo si te lo solicita.");
