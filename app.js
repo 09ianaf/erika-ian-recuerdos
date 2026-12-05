@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 let mode = "login";
 let currentUser = null;
 let isAdmin = false;
+let visitorPreview = false;
 let profileActive = false;
 let memories = [];
 
@@ -41,6 +42,15 @@ $("auth-form").addEventListener("submit", async (event) => {
 });
 
 $("logout").addEventListener("click", async () => { await supabase.auth.signOut(); });
+
+$("preview-toggle").addEventListener("click", () => {
+  if (!isAdmin) return;
+  visitorPreview = !visitorPreview;
+  $("admin-panel").classList.toggle("hidden", visitorPreview);
+  $("preview-banner").classList.toggle("hidden", !visitorPreview);
+  $("preview-toggle").textContent = visitorPreview ? "Volver al modo administrador" : "Ver como visitante";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
 
 function updateCounter() {
   const start = new Date(2023, 10, 2);
@@ -110,7 +120,7 @@ $("memory-type").addEventListener("change", () => {
 });
 $("memory-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!isAdmin) return;
+  if (!isAdmin || visitorPreview) return;
   const btn = event.submitter;
   btn.disabled = true;
   message("admin-message", "Guardando recuerdo...");
@@ -152,7 +162,9 @@ async function showApp(user) {
     await loadProfile(user);
     $("auth-screen").classList.add("hidden");
     $("app").classList.remove("hidden");
-    $("admin-panel").classList.toggle("hidden", !isAdmin);
+    $("admin-panel").classList.toggle("hidden", !isAdmin || visitorPreview);
+    $("preview-toggle").classList.toggle("hidden", !isAdmin);
+    $("preview-toggle").textContent = "Ver como visitante";
     updateCounter();
     await loadMemories();
   } catch (error) {
@@ -165,7 +177,7 @@ async function showApp(user) {
 supabase.auth.onAuthStateChange((_event, session) => {
   if (session?.user) showApp(session.user);
   else {
-    currentUser = null; isAdmin = false;
+    currentUser = null; isAdmin = false; visitorPreview = false;
     $("app").classList.add("hidden");
     $("auth-screen").classList.remove("hidden");
   }
