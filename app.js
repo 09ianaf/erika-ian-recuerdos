@@ -5,13 +5,19 @@ let mode = "login";
 let currentUser = null;
 let isAdmin = false;
 let visitorPreview = false;
-let profileActive = false;
 let memories = [];
+let map = null;
+let mapMarkers = null;
+let mapPickMode = false;
+let selectedLatLng = null;
 
-function message(id, text) { $(id).textContent = text || ""; }
+function message(id, text) { const el = $(id); if (el) el.textContent = text || ""; }
+function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function escapeAttr(value) { return escapeHtml(value); }
+function formatDate(value) { if (!value) return ""; return new Date(value + "T12:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}); }
+
 function setMode(next) {
   mode = next;
-  window.authMode = next;
   $("show-login").classList.toggle("active", mode === "login");
   $("show-signup").classList.toggle("active", mode === "signup");
   $("auth-submit").textContent = mode === "login" ? "Entrar a nuestros recuerdos" : "Crear mi cuenta";
@@ -28,29 +34,51 @@ $("auth-form").addEventListener("submit", async (event) => {
   $("auth-submit").disabled = true;
   message("auth-message", "Un momento...");
   try {
-    if ((window.authMode || mode) === "signup") {
-      const { error } = await supabase.auth.signUp({ email, password });
+    if (mode === "signup") {
+      const { data, error } = await supabase.auth.signUp({ email, password });
       if (error) throw error;
-      message("auth-message", "Cuenta creada. Ya puedes entrar a nuestros recuerdos.");
+      if (data.session) message("auth-message", "Cuenta creada. Entrando...");
+      else message("auth-message", "Cuenta creada. Si Supabase sigue pidiendo confirmar el correo, hay que desactivar esa opción en Auth.");
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
     }
-  } catch (error) {
-    message("auth-message", error.message || "No se pudo completar la operación.");
-  } finally { $("auth-submit").disabled = false; }
+  } catch (error) { message("auth-message", error.message || "No se pudo completar la operación."); }
+  finally { $("auth-submit").disabled = false; }
 });
 
-$("logout").addEventListener("click", async () => { await supabase.auth.signOut(); });
+function closeMenu() {
+  $("side-menu").classList.remove("open");
+  $("menu-backdrop").classList.add("hidden");
+  $("menu-toggle").setAttribute("aria-expanded","false");
+  $("side-menu").setAttribute("aria-hidden","true");
+}
+function openMenu() {
+  $("side-menu").classList.add("open");
+  $("menu-backdrop").classList.remove("hidden");
+  $("menu-toggle").setAttribute("aria-expanded","true");
+  $("side-menu").setAttribute("aria-hidden","false");
+}
+$("menu-toggle").addEventListener("click", () => $("side-menu").classList.contains("open") ? closeMenu() : openMenu());
+$("menu-close").addEventListener("click", closeMenu);
+$("menu-backdrop").addEventListener("click", closeMenu);
 
-$("preview-toggle").addEventListener("click", () => {
-  if (!isAdmin) return;
-  visitorPreview = !visitorPreview;
-  $("admin-panel").classList.toggle("hidden", visitorPreview);
-  $("preview-banner").classList.toggle("hidden", !visitorPreview);
-  $("preview-toggle").textContent = visitorPreview ? "Volver al modo administrador" : "Ver como visitante";
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
+function showScreen(name) {
+  const target = $("screen-" + name);
+  if (!target) return;
+  document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
+  target.classList.remove("hidden");
+  document.querySelectorAll(".menu-link[data-screen]").forEach(b => b.classList.toggle("active", b.dataset.screen === name));
+  closeMenu();
+  window.scrollTo({top:0,behavior:"instant"});
+  if (name === "map") {
+    ensureMap();
+    setTimeout(() => map?.invalidateSize(), 120);
+  }
+}
+document.querySelectorAll("[data-screen]").forEach(el => el.addEventListener("click", () => showScreen(el.dataset.screen)));
+
+$("logout").addEventListener("click", async () => { closeMenu(); await supabase.auth.signOut(); });
 
 function updateCounter() {
   const start = new Date(2023, 10, 2);
@@ -58,10 +86,7 @@ function updateCounter() {
   let years = now.getFullYear() - start.getFullYear();
   let months = now.getMonth() - start.getMonth();
   let days = now.getDate() - start.getDate();
-  if (days < 0) {
-    months--;
-    days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
-  }
+  if (days < 0) { months--; days += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
   if (months < 0) { years--; months += 12; }
   $("years").textContent = years;
   $("months").textContent = months;
@@ -72,32 +97,143 @@ async function loadProfile(user) {
   const { data, error } = await supabase.from("profiles").select("role, active").eq("id", user.id).maybeSingle();
   if (error) throw error;
   if (!data) throw new Error("No se ha encontrado tu perfil. Contacta con Ian.");
-  profileActive = data.active === true;
+  if (data.active !== true) throw new Error("Tu cuenta todavía no está habilitada.");
   isAdmin = data.role === "admin";
-  if (!profileActive) throw new Error("Tu cuenta todavía no está habilitada. Contacta con el administrador.");
+  updateAdminControls();
+}
+function updateAdminControls() {
+  const adminActive = isAdmin && !visitorPreview;
+  $("mode-indicator").classList.toggle("hidden", !adminActive);
+  $("admin-menu-action").classList.toggle("hidden", adminActive);
+  $("visitor-menu-action").classList.toggle("hidden", !adminActive);
+  if (!adminActive && $("screen-admin") && !$("screen-admin").classList.contains("hidden")) showScreen("home");
+}
+$("admin-menu-action").addEventListener("click", () => {
+  closeMenu();
+  if (isAdmin) { visitorPreview = false; updateAdminControls(); showScreen("admin"); return; }
+  $("admin-unlock-modal").classList.remove("hidden");
+  $("admin-password").value = "";
+  message("unlock-message","");
+  $("admin-password").focus();
+});
+$("close-unlock").addEventListener("click", () => $("admin-unlock-modal").classList.add("hidden"));
+$("admin-unlock-modal").addEventListener("click", e => { if (e.target === $("admin-unlock-modal")) $("admin-unlock-modal").classList.add("hidden"); });
+$("visitor-menu-action").addEventListener("click", () => {
+  visitorPreview = true;
+  updateAdminControls();
+  showScreen("home");
+  $("preview-banner").classList.remove("hidden");
+});
+$("admin-unlock-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const button = $("unlock-submit");
+  button.disabled = true;
+  message("unlock-message","Comprobando contraseña...");
+  try {
+    const { data, error } = await supabase.functions.invoke("admin-mode", {
+      body: { action: "unlock", password: $("admin-password").value }
+    });
+    if (error) throw error;
+    if (!data?.success) throw new Error(data?.message || "No se ha podido activar el modo administrador.");
+    $("admin-unlock-modal").classList.add("hidden");
+    visitorPreview = false;
+    await loadProfile(currentUser);
+    updateAdminControls();
+    showScreen("admin");
+  } catch (error) {
+    message("unlock-message", error.message || "No se ha podido comprobar la contraseña.");
+  } finally { button.disabled = false; }
+});
+
+$("memory-type").addEventListener("change", updateExtraFields);
+function updateExtraFields() {
+  const kind = $("memory-type").value;
+  $("extra-fields").classList.toggle("hidden", !["video","place"].includes(kind));
+  $("video-field").classList.toggle("hidden", kind !== "video");
+  $("place-fields").classList.toggle("hidden", kind !== "place");
+}
+$("cancel-edit").addEventListener("click", resetMemoryForm);
+function resetMemoryForm() {
+  $("memory-form").reset();
+  $("memory-id").value = "";
+  $("memory-form-title").textContent = "Añadir un recuerdo";
+  $("save-memory").textContent = "Guardar recuerdo ♡";
+  $("cancel-edit").classList.add("hidden");
+  $("extra-fields").classList.add("hidden");
+  selectedLatLng = null;
+  message("admin-message","");
 }
 
+function getCoordinates(memory) {
+  if (Number.isFinite(Number(memory.latitude)) && Number.isFinite(Number(memory.longitude)) && memory.latitude !== null && memory.longitude !== null) {
+    return [Number(memory.latitude), Number(memory.longitude)];
+  }
+  const match = String(memory.location_text || "").match(/(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)/);
+  return match ? [Number(match[1]), Number(match[2])] : null;
+}
+function ensureMap() {
+  if (map || !window.L) return;
+  map = L.map("map").setView([25,0],2);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom:19,
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+  }).addTo(map);
+  mapMarkers = L.layerGroup().addTo(map);
+  map.on("click", event => {
+    if (!mapPickMode || !isAdmin || visitorPreview) return;
+    selectedLatLng = event.latlng;
+    $("memory-lat").value = event.latlng.lat.toFixed(6);
+    $("memory-lng").value = event.latlng.lng.toFixed(6);
+    $("selected-coordinates").textContent = "Punto elegido: " + event.latlng.lat.toFixed(5) + ", " + event.latlng.lng.toFixed(5);
+    mapPickMode = false;
+    message("admin-message","Ubicación seleccionada. Completa el recuerdo y guárdalo.");
+    showScreen("admin");
+  });
+  renderMapMarkers();
+}
+function renderMapMarkers() {
+  if (!mapMarkers) return;
+  mapMarkers.clearLayers();
+  memories.filter(m => m.kind === "place").forEach(m => {
+    const coords = getCoordinates(m);
+    if (!coords || !Number.isFinite(coords[0]) || !Number.isFinite(coords[1])) return;
+    const marker = L.marker(coords).addTo(mapMarkers);
+    const location = m.location_text && !/^-?\d/.test(m.location_text) ? '<p>'+escapeHtml(m.location_text)+'</p>' : "";
+    marker.bindPopup("<strong>"+escapeHtml(m.title)+"</strong><p>"+escapeHtml(formatDate(m.memory_date))+"</p>"+location+"<p>"+escapeHtml(m.description || "")+"</p>");
+  });
+}
+$("screen-map").addEventListener("click", e => {
+  if (e.target.closest(".map-pick-trigger")) return;
+});
+document.querySelectorAll('[data-screen="map"]').forEach(el => el.addEventListener("click", () => {
+  if (isAdmin && !visitorPreview && $("memory-type").value === "place" && !$("screen-admin").classList.contains("hidden")) {
+    mapPickMode = true;
+    message("map-hint","Modo selección: pulsa en el mapa para colocar la marca.");
+  }
+}));
+
 async function loadMemories() {
-  const { data, error } = await supabase.from("memories").select("*").order("memory_date", {ascending:false});
+  const { data, error } = await supabase.from("memories").select("*").order("memory_date",{ascending:false});
   if (error) throw error;
   memories = data || [];
-  renderMemories();
+  await renderMemories();
 }
 async function renderMemories() {
-  const photos = memories.filter(m => m.kind === "photo" || m.kind === "video");
-  $("gallery").innerHTML = "";
-  if (!photos.length) $("gallery").innerHTML = '<p class="empty-state">Todavía no hay recuerdos. Pronto llenaremos este espacio. ♡</p>';
-  for (const m of photos) {
+  const gallery = $("gallery");
+  gallery.innerHTML = "";
+  const items = memories.filter(m => m.kind === "photo" || m.kind === "video");
+  if (!items.length) gallery.innerHTML = '<p class="empty-state">Todavía no hay recuerdos. Pronto llenaremos este espacio. ♡</p>';
+  for (const m of items) {
     const card = document.createElement("article");
     card.className = "memory-card";
-    let image = '<div class="map-placeholder">♡</div>';
+    let image = '<div class="memory-no-image">♡</div>';
     if (m.image_url) {
-      const { data: signed } = await supabase.storage.from("memory-photos").createSignedUrl(m.image_url, 3600);
-      if (signed?.signedUrl) image = '<img loading="lazy" src="' + escapeAttr(signed.signedUrl) + '" alt="">';
+      const { data: signed } = await supabase.storage.from("memory-photos").createSignedUrl(m.image_url,3600);
+      if (signed?.signedUrl) image = '<img loading="lazy" src="'+escapeAttr(signed.signedUrl)+'" alt="'+escapeAttr(m.title)+'">';
     }
-    const link = m.kind === "video" && m.video_url ? '<p><a target="_blank" rel="noopener" href="' + escapeAttr(m.video_url) + '">Ver vídeo ↗</a></p>' : "";
-    card.innerHTML = image + '<h3>' + escapeHtml(m.title) + '</h3><p class="memory-date">' + formatDate(m.memory_date) + '</p><p>' + escapeHtml(m.description || "") + '</p>' + link;
-    $("gallery").appendChild(card);
+    const link = m.kind === "video" && m.video_url ? '<p><a target="_blank" rel="noopener" href="'+escapeAttr(m.video_url)+'">Ver vídeo ↗</a></p>' : "";
+    card.innerHTML = image+'<h3>'+escapeHtml(m.title)+'</h3><p class="memory-date">'+formatDate(m.memory_date)+'</p><p>'+escapeHtml(m.description || "")+'</p>'+link;
+    gallery.appendChild(card);
   }
   const diary = memories.filter(m => m.kind === "diary");
   $("diary-list").innerHTML = "";
@@ -105,54 +241,99 @@ async function renderMemories() {
   diary.forEach(m => {
     const entry = document.createElement("article");
     entry.className = "diary-entry";
-    entry.innerHTML = '<time>' + formatDate(m.memory_date) + '</time><div><h3>' + escapeHtml(m.title) + '</h3><p>' + escapeHtml(m.description || "") + '</p></div>';
+    entry.innerHTML = '<time>'+formatDate(m.memory_date)+'</time><div><h3>'+escapeHtml(m.title)+'</h3><p>'+escapeHtml(m.description || "")+'</p></div>';
     $("diary-list").appendChild(entry);
   });
-  const places = memories.filter(m => m.kind === "place");
-  $("map-placeholder").innerHTML = places.length ? "♡<p>" + places.map(m => escapeHtml(m.title) + " · " + formatDate(m.memory_date)).join("<br>") + "</p>" : '♡<p>El mapa de nuestros viajes aparecerá aquí cuando añadamos nuestro primer lugar.</p>';
+  renderMapMarkers();
+  renderAdminMemoryList();
 }
-function escapeHtml(value) { return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function escapeAttr(value) { return escapeHtml(value); }
-function formatDate(value) { if (!value) return ""; return new Date(value + "T12:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}); }
+function renderAdminMemoryList() {
+  const wrap = $("admin-memory-list");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  if (!memories.length) { wrap.innerHTML = '<p class="empty-state">Todavía no hay recuerdos guardados.</p>'; return; }
+  memories.forEach(m => {
+    const row = document.createElement("article");
+    row.className = "admin-memory-row";
+    row.innerHTML = '<div><strong>'+escapeHtml(m.title)+'</strong><span>'+escapeHtml(m.kind)+' · '+formatDate(m.memory_date)+'</span></div><div class="admin-row-actions"><button type="button" class="secondary-btn edit-memory">Editar</button><button type="button" class="danger-btn delete-memory">Borrar</button></div>';
+    row.querySelector(".edit-memory").addEventListener("click", () => editMemory(m));
+    row.querySelector(".delete-memory").addEventListener("click", () => deleteMemory(m));
+    wrap.appendChild(row);
+  });
+}
+function editMemory(m) {
+  $("memory-id").value = m.id;
+  $("memory-title").value = m.title || "";
+  $("memory-date").value = m.memory_date || "";
+  $("memory-description").value = m.description || "";
+  $("memory-type").value = m.kind;
+  $("memory-url").value = m.video_url || "";
+  $("memory-location").value = m.location_text || "";
+  const coords = getCoordinates(m);
+  $("memory-lat").value = coords ? coords[0] : "";
+  $("memory-lng").value = coords ? coords[1] : "";
+  $("selected-coordinates").textContent = coords ? "Punto guardado: "+coords.join(", ") : "Para marcarlo, abre el mapa y pulsa sobre el lugar exacto.";
+  updateExtraFields();
+  $("memory-form-title").textContent = "Editar recuerdo";
+  $("save-memory").textContent = "Guardar cambios";
+  $("cancel-edit").classList.remove("hidden");
+  showScreen("admin");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+async function deleteMemory(m) {
+  if (!confirm('¿Seguro que quieres borrar "'+m.title+'"?')) return;
+  try {
+    const { error } = await supabase.from("memories").delete().eq("id",m.id);
+    if (error) throw error;
+    if (m.image_url) await supabase.storage.from("memory-photos").remove([m.image_url]);
+    message("admin-message","Recuerdo eliminado.");
+    await loadMemories();
+  } catch (error) { message("admin-message",error.message || "No se pudo borrar."); }
+}
 
-$("memory-type").addEventListener("change", () => {
-  $("extra-fields").classList.toggle("hidden", !["video","place"].includes($("memory-type").value));
-});
-$("memory-form").addEventListener("submit", async (event) => {
+$("memory-form").addEventListener("submit", async event => {
   event.preventDefault();
   if (!isAdmin || visitorPreview) return;
-  const btn = event.submitter;
+  const btn = $("save-memory");
   btn.disabled = true;
-  message("admin-message", "Guardando recuerdo...");
+  message("admin-message","Guardando recuerdo...");
   try {
+    const kind = $("memory-type").value;
     let imageUrl = null;
+    const old = memories.find(m => String(m.id) === $("memory-id").value);
+    imageUrl = old?.image_url || null;
     const file = $("memory-file").files[0];
     if (file) {
       if (!file.type.startsWith("image/")) throw new Error("Selecciona un archivo de imagen.");
       const ext = file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"") || "jpg";
-      const path = currentUser.id + "/" + crypto.randomUUID() + "." + ext;
-      const { error: uploadError } = await supabase.storage.from("memory-photos").upload(path, file, {upsert:false});
+      const path = currentUser.id+"/"+crypto.randomUUID()+"."+ext;
+      const { error: uploadError } = await supabase.storage.from("memory-photos").upload(path,file,{upsert:false});
       if (uploadError) throw uploadError;
       imageUrl = path;
     }
-    const kind = $("memory-type").value;
+    const lat = $("memory-lat").value ? Number($("memory-lat").value) : null;
+    const lng = $("memory-lng").value ? Number($("memory-lng").value) : null;
+    if (kind === "place" && (lat === null || lng === null)) throw new Error("Primero elige un punto en el mapa.");
     const payload = {
-      title: $("memory-title").value.trim(),
-      description: $("memory-description").value.trim(),
-      memory_date: $("memory-date").value,
+      title:$("memory-title").value.trim(),
+      description:$("memory-description").value.trim(),
+      memory_date:$("memory-date").value,
       kind,
-      image_url: imageUrl,
-      video_url: kind === "video" ? $("memory-url").value.trim() || null : null,
-      location_text: kind === "place" ? $("memory-location").value.trim() || null : null,
-      created_by: currentUser.id
+      image_url:imageUrl,
+      video_url:kind === "video" ? $("memory-url").value.trim() || null : null,
+      location_text:kind === "place" ? $("memory-location").value.trim() || null : null,
+      latitude:kind === "place" ? lat : null,
+      longitude:kind === "place" ? lng : null,
+      created_by:currentUser.id
     };
-    const { error } = await supabase.from("memories").insert(payload);
+    const id = $("memory-id").value;
+    const query = id ? supabase.from("memories").update(payload).eq("id",id) : supabase.from("memories").insert(payload);
+    const { error } = await query;
     if (error) throw error;
-    $("memory-form").reset();
-    $("extra-fields").classList.add("hidden");
-    message("admin-message", "Recuerdo guardado. ♡");
+    resetMemoryForm();
+    message("admin-message","Recuerdo guardado. ♡");
     await loadMemories();
-  } catch (error) { message("admin-message", error.message || "No se pudo guardar."); }
+  } catch (error) { message("admin-message",error.message || "No se pudo guardar."); }
   finally { btn.disabled = false; }
 });
 
@@ -162,19 +343,21 @@ async function showApp(user) {
     await loadProfile(user);
     $("auth-screen").classList.add("hidden");
     $("app").classList.remove("hidden");
-    $("admin-panel").classList.toggle("hidden", !isAdmin || visitorPreview);
-    $("preview-toggle").classList.toggle("hidden", !isAdmin);
-    $("preview-toggle").textContent = "Ver como visitante";
+    visitorPreview = false;
+    $("preview-banner").classList.add("hidden");
+    updateAdminControls();
+    showScreen("home");
     updateCounter();
     await loadMemories();
+    if (map) renderMapMarkers();
   } catch (error) {
     await supabase.auth.signOut();
     $("app").classList.add("hidden");
     $("auth-screen").classList.remove("hidden");
-    message("auth-message", error.message);
+    message("auth-message",error.message);
   }
 }
-supabase.auth.onAuthStateChange((_event, session) => {
+supabase.auth.onAuthStateChange((_event,session) => {
   if (session?.user) showApp(session.user);
   else {
     currentUser = null; isAdmin = false; visitorPreview = false;
@@ -182,6 +365,6 @@ supabase.auth.onAuthStateChange((_event, session) => {
     $("auth-screen").classList.remove("hidden");
   }
 });
-const { data: { session } } = await supabase.auth.getSession();
+const {data:{session}} = await supabase.auth.getSession();
 if (session?.user) await showApp(session.user);
 updateCounter();
