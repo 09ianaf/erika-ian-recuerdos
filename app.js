@@ -33,11 +33,40 @@ $("auth-form").addEventListener("submit", async (event) => {
       message("auth-message", "¡Cuenta creada! Revisa tu correo y pulsa el enlace de confirmación de Supabase. Después vuelve aquí e inicia sesión.");
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
+      if (error) {
+        if (error.code === "email_not_confirmed" || error.message?.toLowerCase().includes("email not confirmed")) {
+          $("resend-confirmation").classList.remove("hidden");
+        }
+        throw error;
+      }
     }
   } catch (error) {
     message("auth-message", error.message || "No se pudo completar la operación.");
   } finally { $("auth-submit").disabled = false; }
+});
+
+$("resend-confirmation").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  if (!email) {
+    message("auth-message", "Escribe primero tu correo electrónico.");
+    return;
+  }
+  const button = $("resend-confirmation");
+  button.disabled = true;
+  message("auth-message", "Enviando un nuevo correo de confirmación...");
+  try {
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: window.location.origin + window.location.pathname }
+    });
+    if (error) throw error;
+    message("auth-message", "Solicitud enviada. Revisa tu bandeja de entrada y spam; utiliza el correo más reciente.");
+  } catch (error) {
+    message("auth-message", error.message || "No se pudo reenviar el correo.");
+  } finally {
+    button.disabled = false;
+  }
 });
 
 $("logout").addEventListener("click", async () => { await supabase.auth.signOut(); });
