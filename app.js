@@ -130,11 +130,11 @@ $("admin-unlock-form").addEventListener("submit", async e => {
   button.disabled = true;
   message("unlock-message","Comprobando contraseña...");
   try {
-    const { data, error } = await supabase.functions.invoke("admin-mode", {
-      body: { action: "unlock", password: $("admin-password").value }
+    const { data, error } = await supabase.rpc("unlock_admin_mode", {
+      p_password: $("admin-password").value
     });
     if (error) throw error;
-    if (!data?.success) throw new Error(data?.message || "No se ha podido activar el modo administrador.");
+    if (data !== true) throw new Error("No se ha podido activar el modo administrador.");
     $("admin-unlock-modal").classList.add("hidden");
     visitorPreview = false;
     $("preview-banner").classList.add("hidden");
