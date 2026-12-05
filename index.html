@@ -29,7 +29,6 @@
         <input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="Mínimo 6 caracteres" required>
         <button class="primary-btn" id="auth-submit" type="submit">Entrar a nuestros recuerdos</button>
       </form>
-      <button type="button" id="resend-confirmation" class="text-btn">Reenviar correo de confirmación</button>
       <p id="auth-message" class="notice" aria-live="polite"></p>
       <p class="fine-print">Un espacio privado para guardar nuestra historia. ♡</p>
     </section>
@@ -41,9 +40,11 @@
       <nav>
         <a href="#galeria">Fotos</a><a href="#diario">Diario</a><a href="#mapa">Mapa</a>
       </nav>
+      <button id="preview-toggle" class="text-btn hidden" type="button">Ver como visitante</button>
       <button id="logout" class="text-btn">Salir</button>
     </header>
 
+    <div id="preview-banner" class="notice hidden" style="text-align:center;padding:12px;">Estás viendo la web como visitante. Tus permisos de administrador siguen protegidos.</div>
     <section id="inicio" class="hero">
       <div class="hero-glow"></div>
       <p class="eyebrow">DESDE EL 2 DE NOVIEMBRE DE 2023</p>
@@ -90,6 +91,6 @@
 
     <footer><span>Hecho con cariño</span><b>Erika & Ian ♡</b><span>Desde 02·11·2023</span></footer>
   </main>
-  <script type="module" src="./app.js?v=confirm2"></script>
+  <script type="module" src="./app.js?v=visitor-preview-1"></script>
 </body>
 </html>
