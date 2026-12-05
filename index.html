@@ -19,8 +19,8 @@
       <h1>Erika <span>&</span> Ian</h1>
       <p class="muted">Nuestro pequeño universo, lleno de recuerdos.</p>
       <div class="auth-tabs">
-        <button class="tab active" id="show-login">Iniciar sesión</button>
-        <button class="tab" id="show-signup">Crear cuenta</button>
+        <button type="button" class="tab active" id="show-login" onclick="window.authMode='login';document.getElementById('show-login').classList.add('active');document.getElementById('show-signup').classList.remove('active');document.getElementById('auth-submit').textContent='Entrar a nuestros recuerdos';">Iniciar sesión</button>
+        <button type="button" class="tab" id="show-signup" onclick="window.authMode='signup';document.getElementById('show-signup').classList.add('active');document.getElementById('show-login').classList.remove('active');document.getElementById('auth-submit').textContent='Crear mi cuenta';">Crear cuenta</button>
       </div>
       <form id="auth-form">
         <label for="email">Correo electrónico</label>
