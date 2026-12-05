@@ -110,7 +110,7 @@ function updateAdminControls() {
 }
 $("admin-menu-action").addEventListener("click", () => {
   closeMenu();
-  if (isAdmin) { visitorPreview = false; updateAdminControls(); showScreen("admin"); return; }
+  if (isAdmin) { visitorPreview = false; $("preview-banner").classList.add("hidden"); updateAdminControls(); showScreen("admin"); return; }
   $("admin-unlock-modal").classList.remove("hidden");
   $("admin-password").value = "";
   message("unlock-message","");
@@ -137,6 +137,7 @@ $("admin-unlock-form").addEventListener("submit", async e => {
     if (!data?.success) throw new Error(data?.message || "No se ha podido activar el modo administrador.");
     $("admin-unlock-modal").classList.add("hidden");
     visitorPreview = false;
+    $("preview-banner").classList.add("hidden");
     await loadProfile(currentUser);
     updateAdminControls();
     showScreen("admin");
