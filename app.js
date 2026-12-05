@@ -76,7 +76,7 @@ async function renderMemories() {
   const photos = memories.filter(m => m.kind === "photo" || m.kind === "video");
   $("gallery").innerHTML = "";
   if (!photos.length) $("gallery").innerHTML = '<p class="empty-state">Todavía no hay recuerdos. Pronto llenaremos este espacio. ♡</p>';
-  photos.forEach(m => {
+  for (const m of photos) {
     const card = document.createElement("article");
     card.className = "memory-card";
     let image = '<div class="map-placeholder">♡</div>';
@@ -87,7 +87,7 @@ async function renderMemories() {
     const link = m.kind === "video" && m.video_url ? '<p><a target="_blank" rel="noopener" href="' + escapeAttr(m.video_url) + '">Ver vídeo ↗</a></p>' : "";
     card.innerHTML = image + '<h3>' + escapeHtml(m.title) + '</h3><p class="memory-date">' + formatDate(m.memory_date) + '</p><p>' + escapeHtml(m.description || "") + '</p>' + link;
     $("gallery").appendChild(card);
-  });
+  }
   const diary = memories.filter(m => m.kind === "diary");
   $("diary-list").innerHTML = "";
   if (!diary.length) $("diary-list").innerHTML = '<p class="empty-state">Nuestro diario está esperando su primera página.</p>';
