@@ -148,9 +148,8 @@ $$;
 revoke all on function public.unlock_admin_mode(text) from public, anon;
 grant execute on function public.unlock_admin_mode(text) to authenticated;
 
--- 7. Todas las cuentas comienzan como visitantes.
--- Ejecutar este SQL de nuevo también las devolverá a visitante.
-update public.profiles set role = 'viewer';
+-- 7. Las cuentas nuevas se crean como visitantes por defecto.
+-- No se modifican los roles de perfiles existentes al volver a ejecutar este SQL.
 
 -- 8. Seguridad de las tablas
 alter table public.profiles enable row level security;
@@ -209,3 +208,104 @@ for delete to authenticated
 using (bucket_id = 'memory-photos' and public.is_site_admin());
 
 -- FIN. Contraseña configurada: Admin.page
+
+
+-- =========================================================
+-- 10. Carpetas para organizar fotos y vídeos
+-- =========================================================
+create table if not exists public.memory_folders (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(name) between 1 and 90),
+  description text,
+  memory_date date not null,
+  location_text text,
+  latitude double precision,
+  longitude double precision,
+  cover_image_url text,
+  created_by uuid references auth.users(id),
+  created_at timestamptz not null default now()
+);
+
+alter table public.memories
+  add column if not exists folder_id uuid
+  references public.memory_folders(id)
+  on delete set null;
+
+alter table public.memory_folders enable row level security;
+grant select, insert, update, delete on public.memory_folders to authenticated;
+
+drop policy if exists "active members read memory folders" on public.memory_folders;
+create policy "active members read memory folders"
+on public.memory_folders
+for select to authenticated
+using (public.is_active_member());
+
+drop policy if exists "admins manage memory folders" on public.memory_folders;
+create policy "admins manage memory folders"
+on public.memory_folders
+for all to authenticated
+using (public.is_site_admin())
+with check (
+  public.is_site_admin()
+  and created_by = (select auth.uid())
+);
+
+create index if not exists memories_folder_id_idx
+on public.memories(folder_id);
+
+create index if not exists memory_folders_memory_date_idx
+on public.memory_folders(memory_date desc);
+
+-- =========================================================
+-- 11. Sección compartida "Planes juntos"
+-- Ambos miembros activos pueden gestionar destinos y planes
+-- sin activar el modo administrador.
+-- =========================================================
+create table if not exists public.couple_places (
+  id uuid primary key default gen_random_uuid(),
+  title text not null check (char_length(title) between 1 and 100),
+  location_text text,
+  note text,
+  latitude double precision not null check (latitude between -90 and 90),
+  longitude double precision not null check (longitude between -180 and 180),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.couple_plans (
+  id uuid primary key default gen_random_uuid(),
+  title text not null check (char_length(title) between 1 and 100),
+  description text,
+  completed boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.couple_places enable row level security;
+alter table public.couple_plans enable row level security;
+
+grant select, insert, update, delete
+on public.couple_places, public.couple_plans
+to authenticated;
+
+drop policy if exists "active members manage couple places" on public.couple_places;
+create policy "active members manage couple places"
+on public.couple_places
+for all to authenticated
+using (public.is_active_member())
+with check (public.is_active_member());
+
+drop policy if exists "active members manage couple plans" on public.couple_plans;
+create policy "active members manage couple plans"
+on public.couple_plans
+for all to authenticated
+using (public.is_active_member())
+with check (public.is_active_member());
+
+create index if not exists couple_places_created_at_idx
+on public.couple_places(created_at desc);
+
+create index if not exists couple_plans_completed_created_idx
+on public.couple_plans(completed, created_at desc);
+
+-- FIN: perfiles, recuerdos, almacenamiento, carpetas y Planes juntos.
