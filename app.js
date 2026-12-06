@@ -192,6 +192,7 @@ function ensureMap() {
     showScreen("admin");
   });
   renderMapMarkers();
+  window.dispatchEvent(new CustomEvent("app:map-ready", { detail: { map } }));
 }
 function renderMapMarkers() {
   if (!mapMarkers) return;
