@@ -46,9 +46,9 @@ $("cancel-folder-edit")?.addEventListener("click",reset);
 $("folder-pick-location")?.addEventListener("click",()=>{
  picking=true;say("folder-location-status","Abriendo el mapa. Pulsa en el lugar que quieres asociar a esta carpeta.");
  document.querySelector('[data-screen="map"]')?.click();
- if(mapRef)mapRef.once("click",e=>{if(!picking)return;picking=false;$("folder-lat").value=e.latlng.lat.toFixed(6);$("folder-lng").value=e.latlng.lng.toFixed(6);$("folder-location-status").textContent="Ubicación seleccionada en el mapa. Guarda la carpeta para conservarla.";document.querySelector('[data-screen="admin"]')?.click();});
+ if(mapRef)mapRef.on("click",e=>{if(!picking)return;picking=false;$("folder-lat").value=e.latlng.lat.toFixed(6);$("folder-lng").value=e.latlng.lng.toFixed(6);$("folder-location-status").textContent="Ubicación seleccionada en el mapa. Guarda la carpeta para conservarla.";document.querySelector('[data-screen="admin"]')?.click();});
 });
-window.addEventListener("app:map-ready",e=>{mapRef=e.detail.map;mapRef.once("click",e=>{if(!picking)return;picking=false;$("folder-lat").value=e.latlng.lat.toFixed(6);$("folder-lng").value=e.latlng.lng.toFixed(6);$("folder-location-status").textContent="Ubicación seleccionada en el mapa. Guarda la carpeta para conservarla.";document.querySelector('[data-screen="admin"]')?.click();});renderMap();});
+window.addEventListener("app:map-ready",e=>{mapRef=e.detail.map;mapRef.on("click",e=>{if(!picking)return;picking=false;$("folder-lat").value=e.latlng.lat.toFixed(6);$("folder-lng").value=e.latlng.lng.toFixed(6);$("folder-location-status").textContent="Ubicación seleccionada en el mapa. Guarda la carpeta para conservarla.";document.querySelector('[data-screen="admin"]')?.click();});renderMap();});
 function renderMap(){
  const host=$("folder-map-list");if(host){host.innerHTML="";const placed=folders.filter(f=>f.latitude!=null&&f.longitude!=null);
   if(!placed.length)host.innerHTML='<p class="map-hint">Las carpetas vinculadas a un punto aparecerán aquí.</p>';
