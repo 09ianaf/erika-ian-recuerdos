@@ -207,3 +207,107 @@ footer{padding:25px 20px;border-top:1px solid var(--line);display:flex;justify-c
   .counter-card strong{font-size:19px}
   .content-screen{padding-top:18px}
 }
+
+
+/* Galería de carpeta: fotos grandes, estilo carrete del móvil */
+.folder-detail .folder-media-grid{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:8px !important;
+  width:100%;
+  align-items:start;
+}
+.folder-detail .folder-media-item{
+  position:relative;
+  display:block;
+  width:100%;
+  min-width:0;
+  aspect-ratio:4/5;
+  overflow:hidden;
+  padding:0;
+  border:0;
+  border-radius:12px;
+  background:#eee5e1;
+  cursor:pointer;
+}
+.folder-detail .folder-media-grid img,
+.folder-detail .folder-media-grid video,
+.folder-detail .folder-media-item .memory-no-image{
+  display:block;
+  width:100%;
+  height:100%;
+  aspect-ratio:auto;
+  object-fit:cover;
+  border:0;
+  border-radius:0;
+  margin:0;
+}
+.folder-detail .folder-media-item p{display:none}
+.folder-video-mark{
+  position:absolute;
+  right:10px;
+  bottom:10px;
+  display:grid;
+  place-items:center;
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  color:white;
+  background:#0009;
+  font-size:13px;
+}
+.folder-photo-viewer{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:56px 16px 24px;
+  background:rgba(0,0,0,.96);
+}
+.folder-photo-viewer.is-open{display:flex}
+.folder-viewer-stage{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+}
+.folder-viewer-stage img,
+.folder-viewer-stage video{
+  display:block;
+  max-width:100%;
+  max-height:100%;
+  width:auto;
+  height:auto;
+  object-fit:contain;
+}
+.folder-photo-viewer button{
+  position:absolute;
+  z-index:2;
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  color:#fff;
+  background:#ffffff26;
+  font-size:30px;
+  line-height:1;
+}
+.folder-photo-viewer .folder-viewer-close{top:12px;right:14px}
+.folder-photo-viewer .folder-viewer-prev{left:10px;top:50%;transform:translateY(-50%)}
+.folder-photo-viewer .folder-viewer-next{right:10px;top:50%;transform:translateY(-50%)}
+@media(min-width:900px){
+ .folder-detail .folder-media-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:12px !important}
+ .folder-detail .folder-media-item{aspect-ratio:4/5}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .folder-photo-viewer{padding:42px 64px 12px}
+ .folder-viewer-stage img,.folder-viewer-stage video{max-height:100%}
+}
