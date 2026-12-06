@@ -218,7 +218,8 @@ async function loadMemories() {
 async function renderMemories() {
   const gallery = $("gallery");
   gallery.innerHTML = "";
-  const items = memories.filter(m => m.kind === "photo" || m.kind === "video");
+  // Los archivos que pertenecen a una carpeta solo se muestran dentro de ella.
+  const items = memories.filter(m => !m.folder_id && (m.kind === "photo" || m.kind === "video"));
   if (!items.length) gallery.innerHTML = '<p class="empty-state">Todavía no hay recuerdos. Pronto llenaremos este espacio. ♡</p>';
   for (const m of items) {
     const card = document.createElement("article");
@@ -249,7 +250,8 @@ function renderAdminMemoryList() {
   if (!wrap) return;
   wrap.innerHTML = "";
   if (!memories.length) { wrap.innerHTML = '<p class="empty-state">Todavía no hay recuerdos guardados.</p>'; return; }
-  memories.forEach(m => {
+  // Los recuerdos guardados en carpetas se administran desde su propia carpeta.
+  memories.filter(m => !m.folder_id).forEach(m => {
     const row = document.createElement("article");
     row.className = "admin-memory-row";
     row.innerHTML = '<div><strong>'+escapeHtml(m.title)+'</strong><span>'+escapeHtml(m.kind)+' · '+formatDate(m.memory_date)+'</span></div><div class="admin-row-actions"><button type="button" class="secondary-btn edit-memory">Editar</button><button type="button" class="danger-btn delete-memory">Borrar</button></div>';
