@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 let mode = "login";
 let currentUser = null;
 let isAdmin = false;
-let visitorPreview = false;
+let visitorPreview = true;
 let memories = [];
 let map = null;
 let mapMarkers = null;
@@ -363,12 +363,14 @@ $("memory-form").addEventListener("submit", async event => {
 
 async function showApp(user) {
   currentUser = user;
+  // Al abrir la web, las cuentas administradoras empiezan en vista visitante.
+  // El acceso al panel sigue disponible desde el menú, sin volver a pedir clave.
+  visitorPreview = true;
   try {
     await loadProfile(user);
     $("auth-screen").classList.add("hidden");
     $("app").classList.remove("hidden");
-    visitorPreview = false;
-    $("preview-banner").classList.add("hidden");
+    $("preview-banner").classList.toggle("hidden", !isAdmin || !visitorPreview);
     updateAdminControls();
     showScreen("home");
     updateCounter();
