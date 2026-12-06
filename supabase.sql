@@ -62,7 +62,7 @@ insert into public.profiles (id, email, role, active)
 select id, email, 'viewer', true
 from auth.users
 on conflict (id) do update
-set email = excluded.email, active = true;
+set email = excluded.email;
 
 -- 4. Funciones de comprobación para las políticas RLS
 create or replace function public.is_active_member()
@@ -154,6 +154,8 @@ grant execute on function public.unlock_admin_mode(text) to authenticated;
 -- 8. Seguridad de las tablas
 alter table public.profiles enable row level security;
 alter table public.memories enable row level security;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.memories to authenticated;
 
 drop policy if exists "read own profile or admin" on public.profiles;
 create policy "read own profile or admin" on public.profiles
