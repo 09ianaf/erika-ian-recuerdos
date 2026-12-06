@@ -58,13 +58,83 @@ async function renderBrowser(){
   card.onclick=()=>{opened=f.id;renderBrowser();};root.append(card);
  }
 }
+let managedFolderId=null;
+async function renderManagedFolderMedia(folderId,host){
+ host.innerHTML='<p class="map-hint">Cargando fotos...</p>';
+ const {data:items,error}=await supabase.from("memories").select("*").eq("folder_id",folderId).order("memory_date",{ascending:false});
+ if(error){host.textContent="No se pudieron cargar las fotos: "+error.message;return;}
+ host.innerHTML="";
+ if(!items?.length){host.innerHTML='<p class="map-hint">Esta carpeta todavía no tiene fotos ni vídeos.</p>';return;}
+ for(const item of items){
+  const card=document.createElement("article");card.className="folder-managed-item";
+  const preview=document.createElement("div");preview.className="folder-managed-preview";
+  const url=await signed(item.image_url);
+  if(url&&item.kind==="video"){const video=document.createElement("video");video.src=url;video.muted=true;video.preload="metadata";video.playsInline=true;preview.append(video);}
+  else if(url){const img=document.createElement("img");img.src=url;img.alt=item.title||"Foto";preview.append(img);}
+  else preview.textContent="♡";
+  const info=document.createElement("div");info.className="folder-managed-info";
+  const title=document.createElement("strong");title.textContent=item.title||"Sin título";
+  const meta=document.createElement("small");meta.textContent=(item.kind==="video"?"Vídeo":"Foto")+" · "+dateText(item.memory_date);
+  info.append(title,meta);
+  const actions=document.createElement("div");actions.className="folder-managed-actions";
+  const editBtn=document.createElement("button");editBtn.type="button";editBtn.className="secondary-btn";editBtn.textContent="Editar";
+  const deleteBtn=document.createElement("button");deleteBtn.type="button";deleteBtn.className="danger-btn";deleteBtn.textContent="Eliminar";
+  actions.append(editBtn,deleteBtn);
+  const head=document.createElement("div");head.className="folder-managed-head";head.append(preview,info,actions);
+  const editor=document.createElement("form");editor.className="folder-managed-editor hidden";
+  editor.innerHTML='<label>Título</label><input name="title" maxlength="90" required value="'+esc(item.title||"")+'"><label>Fecha</label><input name="date" type="date" required value="'+esc(item.memory_date||"")+'"><label>Descripción</label><textarea name="description" rows="2" maxlength="500">'+esc(item.description||"")+'</textarea><label>Sustituir archivo (opcional)</label><input name="file" type="file" accept="'+(item.kind==="video"?"video/*":"image/*")+'"><div class="folder-managed-editor-actions"><button type="submit" class="primary-btn">Guardar cambios</button><button type="button" class="secondary-btn cancel-managed-edit">Cancelar</button></div><p class="notice" aria-live="polite"></p>';
+  editBtn.onclick=()=>editor.classList.toggle("hidden");
+  editor.querySelector(".cancel-managed-edit").onclick=()=>editor.classList.add("hidden");
+  editor.addEventListener("submit",async e=>{
+   e.preventDefault();if(!admin||!user)return;
+   const save=editor.querySelector('[type="submit"]'),notice=editor.querySelector(".notice"),file=editor.elements.file.files[0];save.disabled=true;notice.textContent="Guardando cambios...";
+   let newPath=null;
+   try{
+    if(file){
+     const valid=item.kind==="video"?file.type.startsWith("video/"):file.type.startsWith("image/");
+     if(!valid)throw Error(item.kind==="video"?"Selecciona un vídeo.":"Selecciona una imagen.");
+     const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"")||"bin";
+     newPath=user.id+"/folders/"+folderId+"/"+crypto.randomUUID()+"."+ext;
+     const {error:uploadError}=await supabase.storage.from("memory-photos").upload(newPath,file,{upsert:false});
+     if(uploadError)throw uploadError;
+    }
+    const payload={title:editor.elements.namedItem("title").value.trim(),memory_date:editor.elements.namedItem("date").value,description:editor.elements.namedItem("description").value.trim()};
+    if(newPath)payload.image_url=newPath;
+    const {error:updateError}=await supabase.from("memories").update(payload).eq("id",item.id).eq("folder_id",folderId);
+    if(updateError)throw updateError;
+    if(newPath&&item.image_url)await supabase.storage.from("memory-photos").remove([item.image_url]);
+    await renderManagedFolderMedia(folderId,host);
+    say("folder-admin-message","Foto actualizada correctamente. ♡");
+   }catch(err){
+    if(newPath)await supabase.storage.from("memory-photos").remove([newPath]);
+    notice.textContent=err.message||"No se pudo guardar.";
+   }finally{save.disabled=false;}
+  });
+  deleteBtn.onclick=async()=>{
+   if(!admin||!confirm('¿Eliminar "'+(item.title||"esta foto")+'" definitivamente?'))return;
+   deleteBtn.disabled=true;
+   const {error:deleteError}=await supabase.from("memories").delete().eq("id",item.id).eq("folder_id",folderId);
+   if(deleteError){say("folder-admin-message",deleteError.message);deleteBtn.disabled=false;return;}
+   if(item.image_url)await supabase.storage.from("memory-photos").remove([item.image_url]);
+   await renderManagedFolderMedia(folderId,host);
+   say("folder-admin-message","Foto eliminada.");
+  };
+  card.append(head,editor);host.append(card);
+ }
+}
 function renderAdmin(){
  const list=$("folder-admin-list"),select=$("folder-upload-select"),memorySelect=$("memory-folder-select");if(select)select.innerHTML=folders.map(f=>'<option value="'+esc(f.id)+'">'+esc(f.name)+'</option>').join("");if(memorySelect){const selected=memorySelect.value;memorySelect.innerHTML='<option value="">Sin carpeta</option>'+folders.map(f=>'<option value="'+esc(f.id)+'">'+esc(f.name)+'</option>').join("");if(folders.some(f=>f.id===selected))memorySelect.value=selected;}
  $("folder-upload-panel")?.classList.toggle("hidden",!admin||!folders.length);
  if(!list)return;list.innerHTML="";if(!admin)return;
  if(!folders.length){list.innerHTML='<p class="empty-state">Todavía no hay carpetas creadas.</p>';return;}
  folders.forEach(f=>{const row=document.createElement("div");row.className="folder-admin-row";row.innerHTML='<div><strong>'+esc(f.name)+'</strong><small>'+dateText(f.memory_date)+(f.location_text?' · '+esc(f.location_text):'')+'</small></div><div class="folder-admin-actions"><button class="folder-edit" type="button">Editar</button><button class="folder-delete" type="button">Borrar</button></div>';
-  row.querySelector(".folder-edit").onclick=()=>edit(f);row.querySelector(".folder-delete").onclick=()=>removeFolder(f);list.append(row);
+  row.querySelector(".folder-edit").onclick=()=>edit(f);row.querySelector(".folder-delete").onclick=()=>removeFolder(f);
+  const manageBtn=document.createElement("button");manageBtn.type="button";manageBtn.className="folder-manage-media";manageBtn.textContent=managedFolderId===f.id?"Ocultar fotos":"Gestionar fotos";
+  row.querySelector(".folder-admin-actions").append(manageBtn);
+  const mediaHost=document.createElement("div");mediaHost.className="folder-managed-list"+(managedFolderId===f.id?"":" hidden");mediaHost.id="managed-media-"+f.id;
+  const wrap=document.createElement("div");wrap.className="folder-admin-group";wrap.append(row,mediaHost);list.append(wrap);
+  manageBtn.onclick=()=>{managedFolderId=managedFolderId===f.id?null:f.id;renderAdmin();};
+  if(managedFolderId===f.id)renderManagedFolderMedia(f.id,mediaHost);
  });
 }
 function edit(f){$("folder-id").value=f.id;$("folder-name").value=f.name;$("folder-date").value=f.memory_date;$("folder-location").value=f.location_text||"";$("folder-description").value=f.description||"";$("folder-lat").value=f.latitude??"";$("folder-lng").value=f.longitude??"";$("folder-location-status").textContent=f.latitude!=null?"Punto del mapa guardado.":"Ubicación en el mapa opcional.";$("save-folder").textContent="Guardar cambios";$("cancel-folder-edit").classList.remove("hidden");}
