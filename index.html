@@ -93,6 +93,7 @@
     <section id="screen-photos" class="screen content-screen hidden">
       <div class="section-heading"><div><p class="eyebrow">PEQUEÑOS INSTANTES</p><h2>Nuestras fotos y vídeos</h2></div><span class="section-mark">01</span></div>
       <p class="section-intro">Fotos, vídeos y momentos que queremos volver a vivir.</p>
+      <div id="folder-browser" class="folder-browser"></div>
       <div id="gallery" class="memory-grid"><p class="empty-state">Todavía no hay recuerdos. Pronto llenaremos este espacio. ♡</p></div>
     </section>
 
@@ -129,11 +130,13 @@
         <div class="form-actions"><button class="primary-btn" type="submit" id="save-memory">Guardar recuerdo ♡</button><button class="secondary-btn hidden" type="button" id="cancel-edit">Cancelar edición</button></div>
         <p id="admin-message" class="notice" aria-live="polite"></p>
       </form>
+      <section id="folder-admin" class="folder-admin"><h3>Crear una carpeta</h3><p class="section-intro">Organiza fotos y vídeos por viaje, fecha o momento especial.</p><form id="folder-form"><input id="folder-id" type="hidden"><div class="form-row"><div><label for="folder-name">Nombre de la carpeta</label><input id="folder-name" maxlength="90" required placeholder="Nuestro viaje a Madrid"></div><div><label for="folder-date">Fecha del recuerdo</label><input id="folder-date" type="date" required></div></div><div class="form-row"><div><label for="folder-location">Lugar (opcional)</label><input id="folder-location" maxlength="140" placeholder="Madrid, España"></div><div><label for="folder-cover">Portada (opcional)</label><input id="folder-cover" type="file" accept="image/*"></div></div><label for="folder-description">Descripción (opcional)</label><textarea id="folder-description" rows="2" maxlength="500" placeholder="Un pequeño resumen de este recuerdo..."></textarea><div class="form-actions"><button class="primary-btn" id="save-folder" type="submit">Crear carpeta ♡</button><button class="secondary-btn hidden" id="cancel-folder-edit" type="button">Cancelar</button></div><p id="folder-admin-message" class="notice" aria-live="polite"></p></form><div id="folder-upload-panel" class="hidden"><h3>Añadir fotos y vídeos a una carpeta</h3><label for="folder-upload-select">Carpeta</label><select id="folder-upload-select"></select><label for="folder-files">Seleccionar varios archivos</label><input id="folder-files" type="file" accept="image/*,video/*" multiple><button id="upload-folder-files" class="primary-btn" type="button">Subir archivos seleccionados</button><p id="folder-upload-message" class="notice" aria-live="polite"></p></div><div id="folder-admin-list" class="folder-admin-list"></div></section>
       <div class="admin-list-wrap"><h3>Recuerdos guardados</h3><div id="admin-memory-list" class="admin-memory-list"></div></div>
     </section>
     <footer><span>Hecho con cariño</span><b>Erika & Ian ♡</b><span>Desde 02·11·2023</span></footer>
   </main>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script type="module" src="./app.js?v=admin-rpc-3"></script>
+  <script type="module" src="./app.js?v=folders-1"></script>
+  <script type="module" src="./folder-manager.js?v=1"></script>
 </body>
 </html>
