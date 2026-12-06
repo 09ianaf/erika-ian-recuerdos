@@ -152,6 +152,7 @@ function updateExtraFields() {
   $("extra-fields").classList.toggle("hidden", !["video","place"].includes(kind));
   $("video-field").classList.toggle("hidden", kind !== "video");
   $("place-fields").classList.toggle("hidden", kind !== "place");
+  $("memory-folder-field")?.classList.toggle("hidden", kind !== "photo");
 }
 $("cancel-edit").addEventListener("click", resetMemoryForm);
 $("pick-location").addEventListener("click", () => { if (!isAdmin || visitorPreview) return; if ($("memory-type").value !== "place") $("memory-type").value = "place"; updateExtraFields(); mapPickMode = true; message("map-hint","Modo selección: pulsa en el mapa para colocar la marca."); showScreen("map"); message("map-hint","Modo selección: pulsa en el mapa para colocar la marca."); });
@@ -317,6 +318,7 @@ $("memory-form").addEventListener("submit", async event => {
       location_text:kind === "place" ? $("memory-location").value.trim() || null : null,
       latitude:kind === "place" ? lat : null,
       longitude:kind === "place" ? lng : null,
+      folder_id:kind === "photo" ? ($("memory-folder-select")?.value || null) : null,
       created_by:currentUser.id
     };
 
