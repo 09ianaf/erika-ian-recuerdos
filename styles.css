@@ -429,3 +429,99 @@ footer{padding:25px 20px;border-top:1px solid var(--line);display:flex;justify-c
  .folder-managed-editor-actions{flex-direction:column}
  .folder-managed-editor-actions button{width:100%}
 }
+
+
+/* Planes juntos: dos carpetas compartidas, mapa y lista de ideas */
+.plans-folder-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+  max-width:900px;
+}
+.plans-folder-card{
+  min-height:220px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  text-align:left;
+  gap:11px;
+  padding:24px;
+  border:1px solid var(--line);
+  border-radius:17px;
+  background:var(--paper);
+  color:var(--ink);
+  box-shadow:0 8px 25px #74534a08;
+  cursor:pointer;
+  transition:transform .18s,box-shadow .18s;
+}
+.plans-folder-card:hover{transform:translateY(-3px);box-shadow:0 12px 30px #74534a12}
+.plans-folder-icon{
+  width:52px;height:52px;border-radius:15px;
+  display:grid;place-items:center;
+  background:var(--blush);color:var(--rose-dark);font-size:27px;
+}
+.plans-folder-card strong{font-family:"Playfair Display",serif;font-size:25px;font-weight:500}
+.plans-folder-card>span:not(.plans-folder-icon){font-size:12px;line-height:1.6;color:var(--muted)}
+.plans-folder-card small{margin-top:auto;color:var(--rose-dark);font-size:11px;font-weight:700}
+.plans-subview-heading{display:flex;align-items:center;gap:18px;margin:0 0 15px}
+.plans-subview-heading>div{min-width:0}
+.plans-subview-heading .eyebrow{margin-bottom:5px}
+.plans-subview-heading h3{font-family:"Playfair Display",serif;font-size:29px;font-weight:500;margin:0}
+.plans-back{
+  flex:0 0 auto;border:1px solid var(--line);border-radius:99px;
+  background:#fffdfa;color:var(--rose-dark);padding:10px 15px;font-size:12px;cursor:pointer
+}
+#plans-map{
+  height:min(62vh,600px);min-height:340px;width:100%;
+  border:1px solid var(--line);border-radius:16px;overflow:hidden;z-index:1
+}
+.plans-editor{
+  max-width:850px;margin:22px 0;padding:22px;
+  border:1px solid var(--line);border-radius:15px;background:#fffdfa
+}
+.plans-editor h4,.plans-list-heading h4{
+  font-family:"Playfair Display",serif;font-size:21px;font-weight:500;margin:0 0 10px
+}
+.plans-editor .form-actions{margin-top:5px}
+.plans-editor .form-actions .primary-btn{margin-top:12px}
+.plans-place-list,.plans-note-list{display:grid;gap:12px;margin-top:22px}
+.plans-place-card,.plans-note-card{
+  padding:17px 19px;background:#fffdfa;border:1px solid var(--line);border-radius:13px;
+  display:flex;justify-content:space-between;align-items:center;gap:16px
+}
+.plans-place-card>div:first-child{min-width:0;display:grid;gap:5px}
+.plans-place-card strong,.plans-note-card h4{font-family:"Playfair Display",serif;font-size:19px;font-weight:500;margin:0}
+.plans-place-card small{font-size:10px;color:var(--rose-dark)}
+.plans-place-card p,.plans-note-card>p{font-size:12px;line-height:1.6;color:var(--muted);margin:2px 0 0;white-space:pre-wrap}
+.plans-item-actions{display:flex;gap:7px;flex-wrap:wrap;flex:0 0 auto}
+.plans-item-actions button{padding:9px 13px}
+.plans-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:30px}
+.plans-list-heading h4{margin:0}
+.plans-list-heading span{font-size:11px;color:var(--rose-dark)}
+.plans-note-card{display:block}
+.plans-note-card.is-complete{background:#f8f2ef;opacity:.78}
+.plans-note-top{display:flex;align-items:center;gap:13px}
+.plans-note-top h4{overflow-wrap:anywhere}
+.plans-note-card.is-complete .plans-note-top h4{text-decoration:line-through;color:var(--muted)}
+.plans-complete-toggle{display:inline-flex;align-items:center;gap:7px;margin:0;flex:0 0 auto;color:var(--rose-dark);font-size:10px;cursor:pointer}
+.plans-complete-toggle input{width:18px;height:18px;accent-color:var(--rose);margin:0}
+.plans-note-card .plans-item-actions{margin-top:13px}
+.plans-place-card .plans-item-actions{justify-content:flex-end}
+@media(max-width:700px){
+  .plans-folder-grid{grid-template-columns:1fr;gap:12px}
+  .plans-folder-card{min-height:175px;padding:19px}
+  .plans-subview-heading{align-items:flex-start;gap:11px}
+  .plans-subview-heading h3{font-size:24px}
+  .plans-back{padding:9px 12px}
+  #plans-map{height:58dvh;min-height:300px;border-radius:12px}
+  .plans-editor{padding:16px;margin:16px 0}
+  .plans-editor .form-row{grid-template-columns:1fr}
+  .plans-editor .form-actions{flex-direction:column}
+  .plans-editor .form-actions>*{width:100%}
+  .plans-place-card{align-items:flex-start;flex-direction:column;padding:15px}
+  .plans-place-card .plans-item-actions{width:100%}
+  .plans-place-card .plans-item-actions button{flex:1}
+  .plans-list-heading{align-items:flex-start;flex-direction:column}
+  .plans-note-top{align-items:flex-start}
+  .plans-note-top h4{font-size:18px}
+}
