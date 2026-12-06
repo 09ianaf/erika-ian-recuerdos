@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="./styles.css?v=help-manual-3">
+  <link rel="stylesheet" href="./styles.css?v=help-center-4">
 </head>
 <body>
   <div id="auth-screen" class="auth-screen">
@@ -163,6 +163,19 @@
       <div class="section-heading"><div><p class="eyebrow">GUÍA PARA ADMINISTRAR LA PÁGINA</p><h2>Centro de ayuda</h2></div><span class="section-mark">?</span></div>
       <p class="section-intro">Aquí tienes instrucciones sencillas para añadir, organizar y mantener nuestros recuerdos. Entra en el apartado que necesites y sigue los pasos.</p>
 
+      <div class="help-tools">
+        <label class="help-search-label" for="help-search">¿Qué necesitas hacer?</label>
+        <input id="help-search" type="search" placeholder="Buscar: subir fotos, crear carpetas, editar..." autocomplete="off">
+        <p class="help-search-hint">Escribe una palabra o una duda y te mostraremos los apartados relacionados.</p>
+        <div class="help-shortcuts" aria-label="Accesos rápidos">
+          <button type="button" class="secondary-btn" data-screen="photos">Abrir fotos y vídeos</button>
+          <button type="button" class="secondary-btn" data-screen="diary">Abrir diario</button>
+          <button type="button" class="secondary-btn" data-screen="map">Abrir nuestro mapa</button>
+          <button type="button" class="secondary-btn" data-screen="plans">Abrir planes juntos</button>
+        </div>
+        <p id="help-search-empty" class="empty-state hidden">No he encontrado ningún apartado. Prueba con otra palabra.</p>
+      </div>
+
       <div class="help-guide">
         <article class="help-guide-card">
           <div class="help-guide-title"><span class="help-number">01</span><div><h3>Activar el modo administrador</h3><p>Para añadir o modificar los recuerdos de la página.</p></div></div>
@@ -212,6 +225,16 @@
           <p class="help-tip">No hace falta activar el modo administrador para utilizar Planes juntos.</p>
         </article>
       </div>
+      <section class="help-faq">
+        <div class="help-faq-heading"><div><p class="eyebrow">DUDAS HABITUALES</p><h3>Preguntas frecuentes</h3></div></div>
+        <details class="help-faq-item"><summary>¿Tengo que activar el modo administrador para añadir planes?</summary><p>No. El apartado «Planes juntos» es compartido y tanto Erika como Ian pueden añadir, editar y completar planes sin activar el modo administrador.</p></details>
+        <details class="help-faq-item"><summary>¿Por qué no me aparece la opción de añadir recuerdos?</summary><p>Comprueba que has iniciado el modo administrador desde el menú. Si no tienes permisos de administración, podrás consultar la página, pero no gestionar los recuerdos.</p></details>
+        <details class="help-faq-item"><summary>¿Puedo subir varias fotos a la vez?</summary><p>Sí. En «Añadir un recuerdo», selecciona «Foto / álbum» y elige varias imágenes. También puedes seleccionar una carpeta para guardarlas juntas.</p></details>
+        <details class="help-faq-item"><summary>¿Dónde están las fotos que he guardado en una carpeta?</summary><p>Entra en «Fotos y vídeos» y abre la carpeta correspondiente. Las fotos guardadas en carpetas aparecen dentro de ellas, no mezcladas con la galería general.</p></details>
+        <details class="help-faq-item"><summary>¿Cómo puedo cambiar o borrar una foto?</summary><p>Si está en la galería general, utiliza «Recuerdos guardados» en el panel de administración. Si está dentro de una carpeta, abre «Gestionar fotos» en la gestión de esa carpeta.</p></details>
+        <details class="help-faq-item"><summary>¿Qué hago si no se guarda un archivo?</summary><p>Comprueba tu conexión, que has iniciado sesión y que el archivo se ha terminado de seleccionar. Si el problema continúa, vuelve a intentarlo y revisa el mensaje que aparece debajo del formulario.</p></details>
+        <details class="help-faq-item"><summary>¿Los cambios de Planes juntos los vemos los dos?</summary><p>Sí. Los destinos y las ideas se guardan en la misma cuenta compartida de la web y se muestran a los dos usuarios activos.</p></details>
+      </section>
       <p class="help-footnote">Si algo no sale como esperabas, comprueba que has iniciado sesión y que tienes permisos para administrar el contenido. ♡</p>
     </section>
 
