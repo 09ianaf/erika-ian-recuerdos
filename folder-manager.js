@@ -16,7 +16,7 @@ async function renderBrowser(){
   const f=folders.find(x=>x.id===opened);if(!f){opened=null;return renderBrowser();}
   const {data:items,error}=await supabase.from("memories").select("*").eq("folder_id",f.id).order("memory_date",{ascending:false});
   if(error){root.textContent="No se pudieron cargar los archivos.";return;}
-  const bar=document.createElement("div");bar.className="folder-toolbar";bar.innerHTML='<button type="button">← Todas las carpetas</button><span>'+items.length+' archivo(s)</span>';bar.querySelector("button").onclick=()=>{opened=null;renderBrowser();};root.append(bar);
+  const bar=document.createElement("div");bar.className="folder-toolbar";bar.innerHTML='<button type="button">← Todas las carpetas</button>';bar.querySelector("button").onclick=()=>{opened=null;renderBrowser();};root.append(bar);
   const box=document.createElement("section");box.className="folder-detail";const cover=await signed(f.cover_image_url);
   box.innerHTML=(cover?'<img class="folder-cover" style="border-radius:10px;margin-bottom:14px" src="'+esc(cover)+'" alt="">':'')+'<h3>'+esc(f.name)+'</h3><p class="folder-detail-meta">'+dateText(f.memory_date)+(f.location_text?' · '+esc(f.location_text):'')+'</p>'+(f.description?'<p>'+esc(f.description)+'</p>':'')+'<div class="folder-media-grid"></div>';root.append(box);
   const grid=box.querySelector(".folder-media-grid");if(!items.length){grid.innerHTML='<p class="empty-state">Todavía no hay archivos en esta carpeta.</p>';return;}
