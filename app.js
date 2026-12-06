@@ -107,6 +107,7 @@ function updateAdminControls() {
   $("admin-menu-action").classList.toggle("hidden", adminActive);
   $("visitor-menu-action").classList.toggle("hidden", !adminActive);
   if (!adminActive && $("screen-admin") && !$("screen-admin").classList.contains("hidden")) showScreen("home");
+  window.dispatchEvent(new CustomEvent("app:admin-mode",{detail:{active:adminActive}}));
 }
 $("admin-menu-action").addEventListener("click", () => {
   closeMenu();
