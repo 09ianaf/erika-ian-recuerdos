@@ -110,3 +110,58 @@ footer{padding:25px 20px;border-top:1px solid var(--line);display:flex;justify-c
   .counter-card{gap:8px;padding:12px}
   .counter-card strong{font-size:21px}
 }
+
+
+/* Vista de carpeta: cuadrícula tipo galería de fotos del móvil */
+.folder-detail{
+  margin:0 0 28px;
+  padding:0;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+.folder-detail > .folder-cover{
+  width:100%;
+  max-height:220px;
+  aspect-ratio:16/7;
+  border-radius:12px;
+  margin:0 0 16px;
+}
+.folder-detail h3{font-size:23px;margin:0 0 4px}
+.folder-detail-meta{margin:0 0 16px}
+.folder-media-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:3px;
+  width:100%;
+  align-items:start;
+}
+.folder-media-item{
+  display:block;
+  min-width:0;
+  aspect-ratio:1/1;
+  overflow:hidden;
+  margin:0;
+  padding:0;
+  background:#f1e8e4;
+}
+.folder-media-grid img,
+.folder-media-grid video,
+.folder-media-item .memory-no-image{
+  display:block;
+  width:100%;
+  height:100%;
+  aspect-ratio:1/1;
+  object-fit:cover;
+  border:0;
+  border-radius:0;
+  margin:0;
+}
+.folder-media-item p{display:none}
+@media(max-width:700px){
+  .folder-detail{padding:0}
+  .folder-media-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+  .folder-media-item{aspect-ratio:1/1;border-radius:0}
+  .folder-media-grid img,.folder-media-grid video{border-radius:0}
+}
