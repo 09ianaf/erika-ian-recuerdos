@@ -353,3 +353,49 @@ footer{padding:25px 20px;border-top:1px solid var(--line);display:flex;justify-c
   .folder-browser.folder-browser-open .folder-media-grid{gap:7px !important}
   .folder-browser.folder-browser-open .folder-media-item{border-radius:8px}
 }
+
+
+/* Separar la navegación de la galería: el botón queda arriba
+   y las fotografías comienzan debajo ocupando todo el ancho. */
+.folder-browser.folder-browser-open > .folder-toolbar{
+  display:flex !important;
+  width:100% !important;
+  max-width:none !important;
+  justify-content:flex-start !important;
+  margin:0 0 22px !important;
+  padding:0 !important;
+}
+.folder-browser.folder-browser-open > .folder-detail{
+  display:block !important;
+  width:100% !important;
+  max-width:none !important;
+  margin:0 !important;
+  padding:0 !important;
+  clear:both;
+}
+.folder-browser.folder-browser-open > .folder-detail > .folder-cover{
+  display:block;
+  width:100%;
+}
+.folder-browser.folder-browser-open .folder-media-grid{
+  display:grid !important;
+  width:100% !important;
+  max-width:none !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:12px !important;
+  clear:both;
+}
+.folder-browser.folder-browser-open .folder-media-item{
+  width:100% !important;
+  min-width:0 !important;
+  aspect-ratio:4 / 5 !important;
+}
+@media(min-width:900px){
+  .folder-browser.folder-browser-open .folder-media-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  }
+}
+@media(max-width:700px){
+  .folder-browser.folder-browser-open > .folder-toolbar{margin-bottom:16px !important}
+  .folder-browser.folder-browser-open .folder-media-grid{gap:7px !important}
+}
