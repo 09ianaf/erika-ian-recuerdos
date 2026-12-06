@@ -293,45 +293,70 @@ $("memory-form").addEventListener("submit", async event => {
   if (!isAdmin || visitorPreview) return;
   const btn = $("save-memory");
   btn.disabled = true;
-  message("admin-message","Guardando recuerdo...");
+  message("admin-message","Guardando recuerdo(s)...");
+  const uploadedPaths = [];
   try {
     const kind = $("memory-type").value;
-    let imageUrl = null;
-    const old = memories.find(m => String(m.id) === $("memory-id").value);
-    imageUrl = old?.image_url || null;
-    const file = $("memory-file").files[0];
-    if (file) {
-      if (!file.type.startsWith("image/")) throw new Error("Selecciona un archivo de imagen.");
-      const ext = file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"") || "jpg";
-      const path = currentUser.id+"/"+crypto.randomUUID()+"."+ext;
-      const { error: uploadError } = await supabase.storage.from("memory-photos").upload(path,file,{upsert:false});
-      if (uploadError) throw uploadError;
-      imageUrl = path;
-    }
+    const oldId = $("memory-id").value;
+    const old = memories.find(m => String(m.id) === oldId);
+    const files = [...($("memory-file").files || [])];
+    if (files.some(file => !file.type.startsWith("image/"))) throw new Error("Selecciona únicamente imágenes.");
+    if (oldId && files.length > 1) throw new Error("Al editar un recuerdo, selecciona como máximo una foto.");
     const lat = $("memory-lat").value ? Number($("memory-lat").value) : null;
     const lng = $("memory-lng").value ? Number($("memory-lng").value) : null;
     if (kind === "place" && (lat === null || lng === null)) throw new Error("Primero elige un punto en el mapa.");
-    const payload = {
+
+    const basePayload = {
       title:$("memory-title").value.trim(),
       description:$("memory-description").value.trim(),
       memory_date:$("memory-date").value,
       kind,
-      image_url:imageUrl,
       video_url:kind === "video" ? $("memory-url").value.trim() || null : null,
       location_text:kind === "place" ? $("memory-location").value.trim() || null : null,
       latitude:kind === "place" ? lat : null,
       longitude:kind === "place" ? lng : null,
       created_by:currentUser.id
     };
-    const id = $("memory-id").value;
-    const query = id ? supabase.from("memories").update(payload).eq("id",id) : supabase.from("memories").insert(payload);
-    const { error } = await query;
-    if (error) throw error;
+
+    if (files.length > 1) {
+      if (kind !== "photo") throw new Error("La selección múltiple está disponible para recuerdos de tipo Foto / álbum.");
+      for (let i=0; i<files.length; i++) {
+        const file=files[i];
+        const ext=file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"") || "jpg";
+        const path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
+        const {error:uploadError}=await supabase.storage.from("memory-photos").upload(path,file,{upsert:false});
+        if(uploadError) throw uploadError;
+        uploadedPaths.push(path);
+        const fileTitle=file.name.replace(/\.[^.]+$/,"");
+        const title=basePayload.title ? basePayload.title+" — "+fileTitle : fileTitle;
+        const {error:insertError}=await supabase.from("memories").insert({...basePayload,title,image_url:path});
+        if(insertError) throw insertError;
+        message("admin-message","Guardando foto "+(i+1)+" de "+files.length+"...");
+      }
+    } else {
+      let imageUrl=old?.image_url || null;
+      if(files.length===1){
+        const file=files[0];
+        const ext=file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"") || "jpg";
+        const path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
+        const {error:uploadError}=await supabase.storage.from("memory-photos").upload(path,file,{upsert:false});
+        if(uploadError) throw uploadError;
+        uploadedPaths.push(path);
+        imageUrl=path;
+      }
+      const payload={...basePayload,image_url:imageUrl};
+      const query=oldId ? supabase.from("memories").update(payload).eq("id",oldId) : supabase.from("memories").insert(payload);
+      const {error}=await query;
+      if(error) throw error;
+    }
+
     resetMemoryForm();
-    message("admin-message","Recuerdo guardado. ♡");
+    message("admin-message",files.length>1 ? files.length+" fotos guardadas correctamente. ♡" : "Recuerdo guardado. ♡");
     await loadMemories();
-  } catch (error) { message("admin-message",error.message || "No se pudo guardar."); }
-  finally { btn.disabled = false; }
+  } catch (error) {
+    if(uploadedPaths.length) await supabase.storage.from("memory-photos").remove(uploadedPaths);
+    message("admin-message",error.message || "No se pudo guardar.");
+  } finally { btn.disabled = false; }
 });
 
 async function showApp(user) {
