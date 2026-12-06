@@ -379,9 +379,16 @@ async function showApp(user) {
     message("auth-message",error.message);
   }
 }
-supabase.auth.onAuthStateChange((_event,session) => {
-  if (session?.user) showApp(session.user);
-  else {
+supabase.auth.onAuthStateChange((event,session) => {
+  if (session?.user) {
+    // Supabase también emite TOKEN_REFRESHED al renovar la sesión.
+    // No debemos reiniciar la aplicación ni devolver al usuario al inicio
+    // mientras está seleccionando fotos o rellenando un formulario.
+    if (currentUser?.id === session.user.id) return;
+    if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || !currentUser) {
+      showApp(session.user);
+    }
+  } else if (event === "SIGNED_OUT") {
     currentUser = null; isAdmin = false; visitorPreview = false;
     $("app").classList.add("hidden");
     $("auth-screen").classList.remove("hidden");
