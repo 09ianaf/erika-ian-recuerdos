@@ -10,6 +10,29 @@ async function load(){
  if(error){say("folder-admin-message","No se pudieron cargar las carpetas. Ejecuta primero el SQL de carpetas en Supabase.");return;}
  folders=data||[];await renderBrowser();renderAdmin();renderMap();
 }
+let folderViewerItems=[];
+function openFolderViewer(items,index){
+ folderViewerItems=items;
+ let viewer=document.getElementById("folder-photo-viewer");
+ if(!viewer){
+  viewer=document.createElement("div");viewer.id="folder-photo-viewer";viewer.className="folder-photo-viewer";
+  viewer.innerHTML='<button type="button" class="folder-viewer-close" aria-label="Cerrar">×</button><button type="button" class="folder-viewer-prev" aria-label="Anterior">‹</button><div class="folder-viewer-stage"></div><button type="button" class="folder-viewer-next" aria-label="Siguiente">›</button>';
+  document.body.append(viewer);
+  viewer.querySelector(".folder-viewer-close").onclick=()=>viewer.classList.remove("is-open");
+  viewer.querySelector(".folder-viewer-prev").onclick=()=>showFolderViewer((Number(viewer.dataset.index)||0)-1);
+  viewer.querySelector(".folder-viewer-next").onclick=()=>showFolderViewer((Number(viewer.dataset.index)||0)+1);
+  viewer.addEventListener("click",e=>{if(e.target===viewer)viewer.classList.remove("is-open");});
+  document.addEventListener("keydown",e=>{if(!viewer.classList.contains("is-open"))return;if(e.key==="Escape")viewer.classList.remove("is-open");if(e.key==="ArrowLeft")showFolderViewer((Number(viewer.dataset.index)||0)-1);if(e.key==="ArrowRight")showFolderViewer((Number(viewer.dataset.index)||0)+1);});
+ }
+ viewer.classList.add("is-open");showFolderViewer(index);
+}
+function showFolderViewer(index){
+ const viewer=document.getElementById("folder-photo-viewer");if(!viewer||!folderViewerItems.length)return;
+ const total=folderViewerItems.length;index=(index+total)%total;viewer.dataset.index=String(index);
+ const item=folderViewerItems[index],stage=viewer.querySelector(".folder-viewer-stage");
+ stage.innerHTML=item.url?(item.kind==="video"?'<video controls autoplay playsinline src="'+esc(item.url)+'"></video>':'<img src="'+esc(item.url)+'" alt="">'):'<p>No se pudo cargar este archivo.</p>';
+ viewer.querySelector(".folder-viewer-prev").hidden=total<2;viewer.querySelector(".folder-viewer-next").hidden=total<2;
+}
 async function renderBrowser(){
  const root=$("folder-browser");if(!root)return;root.innerHTML="";
  if(opened){
@@ -20,9 +43,12 @@ async function renderBrowser(){
   const box=document.createElement("section");box.className="folder-detail";const cover=await signed(f.cover_image_url);
   box.innerHTML=(cover?'<img class="folder-cover" style="border-radius:10px;margin-bottom:14px" src="'+esc(cover)+'" alt="">':'')+'<h3>'+esc(f.name)+'</h3><p class="folder-detail-meta">'+dateText(f.memory_date)+(f.location_text?' · '+esc(f.location_text):'')+'</p>'+(f.description?'<p>'+esc(f.description)+'</p>':'')+'<div class="folder-media-grid"></div>';root.append(box);
   const grid=box.querySelector(".folder-media-grid");if(!items.length){grid.innerHTML='<p class="empty-state">Todavía no hay archivos en esta carpeta.</p>';return;}
-  for(const item of items){const url=await signed(item.image_url),card=document.createElement("div");card.className="folder-media-item";
-   if(url&&item.kind==="video")card.innerHTML='<video controls preload="metadata" src="'+esc(url)+'"></video>';else if(url)card.innerHTML='<img loading="lazy" src="'+esc(url)+'" alt="'+esc(item.title)+'">';else card.innerHTML='<div class="memory-no-image">♡</div>';
-   card.innerHTML+='<p>'+esc(item.title||"Recuerdo")+'</p>';grid.append(card);
+  const media=[];
+  for(const item of items){const url=await signed(item.image_url),card=document.createElement("button");card.type="button";card.className="folder-media-item";card.setAttribute("aria-label",item.kind==="video"?"Abrir vídeo":"Ver foto");
+   if(url&&item.kind==="video")card.innerHTML='<video muted playsinline preload="metadata" src="'+esc(url)+'"></video><span class="folder-video-mark">▶</span>';else if(url)card.innerHTML='<img loading="lazy" src="'+esc(url)+'" alt="">';else card.innerHTML='<div class="memory-no-image">♡</div>';
+   const index=media.length;media.push({url,kind:item.kind||"photo",title:item.title||"Recuerdo"});
+   card.addEventListener("click",()=>openFolderViewer(media,index));
+   grid.append(card);
   }return;
  }
  if(!folders.length){root.innerHTML='<p class="empty-state">Todavía no hay carpetas. Podéis crearlas desde el panel de administración. ♡</p>';return;}
