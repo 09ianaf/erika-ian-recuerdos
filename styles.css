@@ -549,3 +549,35 @@ footer{padding:25px 20px;border-top:1px solid var(--line);display:flex;justify-c
 .help-tip{font-size:11px;line-height:1.65;color:var(--rose-dark);background:var(--blush);border-radius:9px;padding:10px 12px;margin:14px 0 0}
 .help-footnote{margin:22px 0 0;color:var(--rose-dark);font-size:12px}
 @media(max-width:700px){.help-guide{grid-template-columns:1fr;gap:10px}.help-guide-card{padding:16px}.help-guide-title h3{font-size:18px}}
+
+
+/* Centro de ayuda: buscador, accesos rápidos y preguntas frecuentes */
+.help-tools{
+  max-width:1050px;margin:0 0 22px;padding:18px 20px;
+  background:#fffdfa;border:1px solid var(--line);border-radius:14px;
+}
+.help-search-label{display:block;margin:0 0 7px;font-size:12px;font-weight:700;color:var(--ink)}
+#help-search{width:100%;max-width:620px;min-height:48px;background:#fff}
+.help-search-hint{margin:7px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+.help-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.help-shortcuts button{margin:0;min-height:39px;padding:9px 13px;font-size:11px}
+.help-faq{max-width:1050px;margin:34px 0 0}
+.help-faq-heading{margin-bottom:13px}
+.help-faq-heading .eyebrow{margin-bottom:5px}
+.help-faq-heading h3{font-family:"Playfair Display",serif;font-size:27px;font-weight:500;margin:0}
+.help-faq-item{margin:8px 0;border:1px solid var(--line);border-radius:12px;background:#fffdfa;overflow:hidden}
+.help-faq-item summary{position:relative;padding:15px 44px 15px 17px;cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:var(--ink)}
+.help-faq-item summary::-webkit-details-marker{display:none}
+.help-faq-item summary:after{content:"＋";position:absolute;right:17px;top:50%;transform:translateY(-50%);color:var(--rose-dark);font-size:17px}
+.help-faq-item[open] summary:after{content:"−"}
+.help-faq-item p{margin:0;padding:0 17px 16px;color:var(--muted);font-size:12px;line-height:1.7}
+.help-guide-card[hidden],.help-faq-item[hidden]{display:none!important}
+@media(max-width:700px){
+ .help-tools{padding:15px;margin-bottom:16px}
+ .help-shortcuts{display:grid;grid-template-columns:1fr 1fr}
+ .help-shortcuts button{width:100%;min-height:43px;padding:8px;font-size:10px}
+ .help-faq{margin-top:27px}
+ .help-faq-heading h3{font-size:24px}
+ .help-faq-item summary{font-size:12px;padding:14px 40px 14px 13px}
+ .help-faq-item p{padding:0 13px 14px}
+}
