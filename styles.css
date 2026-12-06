@@ -535,3 +535,17 @@ footer{padding:25px 20px;border-top:1px solid var(--line);display:flex;justify-c
 .help-card p{font-size:12px;line-height:1.7;color:var(--muted);margin:0}
 .help-footnote{margin:22px 0 0;color:var(--rose-dark);font-size:12px}
 @media(max-width:700px){.help-grid{grid-template-columns:1fr;gap:10px}.help-card{padding:16px;gap:12px}.help-card h3{font-size:18px}}
+
+
+/* Centro de ayuda: manual de administración */
+.help-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:1050px}
+.help-guide-card{padding:21px;background:#fffdfa;border:1px solid var(--line);border-radius:14px}
+.help-guide-title{display:flex;align-items:flex-start;gap:13px;margin-bottom:12px}
+.help-guide-title h3{font-family:"Playfair Display",serif;font-size:19px;font-weight:500;margin:1px 0 5px}
+.help-guide-title p{font-size:12px;line-height:1.55;color:var(--muted);margin:0}
+.help-guide-card ol{padding-left:20px;margin:12px 0 0}
+.help-guide-card li{font-size:12px;line-height:1.75;color:var(--muted);padding-left:3px;margin:5px 0}
+.help-guide-card li strong{color:var(--ink)}
+.help-tip{font-size:11px;line-height:1.65;color:var(--rose-dark);background:var(--blush);border-radius:9px;padding:10px 12px;margin:14px 0 0}
+.help-footnote{margin:22px 0 0;color:var(--rose-dark);font-size:12px}
+@media(max-width:700px){.help-guide{grid-template-columns:1fr;gap:10px}.help-guide-card{padding:16px}.help-guide-title h3{font-size:18px}}
