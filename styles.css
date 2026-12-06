@@ -212,7 +212,7 @@ footer{padding:25px 20px;border-top:1px solid var(--line);display:flex;justify-c
 /* Galería de carpeta: fotos grandes, estilo carrete del móvil */
 .folder-detail .folder-media-grid{
   display:grid !important;
-  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
   gap:8px !important;
   width:100%;
   align-items:start;
