@@ -75,6 +75,7 @@ function showScreen(name) {
     ensureMap();
     setTimeout(() => map?.invalidateSize(), 120);
   }
+  window.dispatchEvent(new CustomEvent("app:screen-change", { detail: { name } }));
 }
 document.querySelectorAll("[data-screen]").forEach(el => el.addEventListener("click", () => showScreen(el.dataset.screen)));
 
