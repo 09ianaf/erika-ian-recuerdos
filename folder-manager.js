@@ -59,7 +59,7 @@ async function renderBrowser(){
  }
 }
 function renderAdmin(){
- const list=$("folder-admin-list"),select=$("folder-upload-select");if(select)select.innerHTML=folders.map(f=>'<option value="'+esc(f.id)+'">'+esc(f.name)+'</option>').join("");
+ const list=$("folder-admin-list"),select=$("folder-upload-select"),memorySelect=$("memory-folder-select");if(select)select.innerHTML=folders.map(f=>'<option value="'+esc(f.id)+'">'+esc(f.name)+'</option>').join("");if(memorySelect){const selected=memorySelect.value;memorySelect.innerHTML='<option value="">Sin carpeta</option>'+folders.map(f=>'<option value="'+esc(f.id)+'">'+esc(f.name)+'</option>').join("");if(folders.some(f=>f.id===selected))memorySelect.value=selected;}
  $("folder-upload-panel")?.classList.toggle("hidden",!admin||!folders.length);
  if(!list)return;list.innerHTML="";if(!admin)return;
  if(!folders.length){list.innerHTML='<p class="empty-state">Todavía no hay carpetas creadas.</p>';return;}
