@@ -226,7 +226,7 @@ async function renderMemories() {
     let image = '<div class="memory-no-image">♡</div>';
     if (m.image_url) {
       const { data: signed } = await supabase.storage.from("memory-photos").createSignedUrl(m.image_url,3600);
-      if (signed?.signedUrl) image = '<img loading="lazy" src="'+escapeAttr(signed.signedUrl)+'" alt="'+escapeAttr(m.title)+'">';
+      if (signed?.signedUrl) image = m.kind === "video" ? '<video controls preload="metadata" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px" src="'+escapeAttr(signed.signedUrl)+'"></video>' : '<img loading="lazy" src="'+escapeAttr(signed.signedUrl)+'" alt="'+escapeAttr(m.title)+'">';
     }
     const link = m.kind === "video" && m.video_url ? '<p><a target="_blank" rel="noopener" href="'+escapeAttr(m.video_url)+'">Ver vídeo ↗</a></p>' : "";
     card.innerHTML = image+'<h3>'+escapeHtml(m.title)+'</h3><p class="memory-date">'+formatDate(m.memory_date)+'</p><p>'+escapeHtml(m.description || "")+'</p>'+link;
