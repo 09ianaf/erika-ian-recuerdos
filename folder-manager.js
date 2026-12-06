@@ -182,5 +182,6 @@ $("upload-folder-files")?.addEventListener("click",async()=>{
 });
 async function setUser(u){user=u;admin=false;if(u){const {data}=await supabase.from("profiles").select("role,active").eq("id",u.id).maybeSingle();admin=!!data&&data.active===true&&data.role==="admin";}
  $("folder-admin")?.classList.toggle("hidden",!admin);await load();}
+window.addEventListener("app:admin-mode",e=>{admin=!!e.detail?.active;$("folder-admin")?.classList.toggle("hidden",!admin);renderAdmin();});
 supabase.auth.onAuthStateChange((_event,session)=>setTimeout(()=>setUser(session?.user||null),0));
 const {data:{session}}=await supabase.auth.getSession();await setUser(session?.user||null);
