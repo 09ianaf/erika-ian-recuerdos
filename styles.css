@@ -311,3 +311,45 @@ footer{padding:25px 20px;border-top:1px solid var(--line);display:flex;justify-c
  .folder-photo-viewer{padding:42px 64px 12px}
  .folder-viewer-stage img,.folder-viewer-stage video{max-height:100%}
 }
+
+
+/* La vista interior de una carpeta ocupa todo el ancho disponible.
+   Antes el contenedor seguía usando la cuadrícula de tarjetas de carpetas,
+   y la ficha con las fotos quedaba encajada en una sola columna. */
+.folder-browser.folder-browser-open{
+  display:block !important;
+  width:100% !important;
+  max-width:none !important;
+}
+.folder-browser.folder-browser-open > .folder-toolbar,
+.folder-browser.folder-browser-open > .folder-detail{
+  display:block;
+  width:100%;
+  max-width:none;
+  grid-column:1 / -1;
+}
+.folder-browser.folder-browser-open > .folder-detail{
+  box-sizing:border-box;
+}
+.folder-browser.folder-browser-open .folder-media-grid{
+  display:grid !important;
+  width:100% !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:12px !important;
+}
+.folder-browser.folder-browser-open .folder-media-item{
+  width:100%;
+  aspect-ratio:4 / 5;
+  border-radius:12px;
+}
+.folder-browser.folder-browser-open .folder-media-grid img,
+.folder-browser.folder-browser-open .folder-media-grid video{
+  width:100%;
+  height:100%;
+  aspect-ratio:auto;
+  object-fit:cover;
+}
+@media(max-width:700px){
+  .folder-browser.folder-browser-open .folder-media-grid{gap:7px !important}
+  .folder-browser.folder-browser-open .folder-media-item{border-radius:8px}
+}
