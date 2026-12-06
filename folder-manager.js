@@ -35,6 +35,7 @@ function showFolderViewer(index){
 }
 async function renderBrowser(){
  const root=$("folder-browser");if(!root)return;root.innerHTML="";
+ root.classList.toggle("folder-browser-open",Boolean(opened));
  if(opened){
   const f=folders.find(x=>x.id===opened);if(!f){opened=null;return renderBrowser();}
   const {data:items,error}=await supabase.from("memories").select("*").eq("folder_id",f.id).order("memory_date",{ascending:false});
