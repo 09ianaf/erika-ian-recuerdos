@@ -362,10 +362,11 @@ $("memory-form").addEventListener("submit", async event => {
 });
 
 async function showApp(user) {
+  const isNewUser = currentUser?.id !== user.id;
   currentUser = user;
-  // Al abrir la web, las cuentas administradoras empiezan en vista visitante.
-  // El acceso al panel sigue disponible desde el menú, sin volver a pedir clave.
-  visitorPreview = true;
+  // Solo elegimos el modo inicial al entrar con una cuenta nueva.
+  // Las renovaciones de sesión nunca deben cambiar el modo elegido por el usuario.
+  if (isNewUser) visitorPreview = true;
   try {
     await loadProfile(user);
     $("auth-screen").classList.add("hidden");
@@ -385,11 +386,11 @@ async function showApp(user) {
 }
 supabase.auth.onAuthStateChange((event,session) => {
   if (session?.user) {
-    // Supabase también emite TOKEN_REFRESHED al renovar la sesión.
-    // No debemos reiniciar la aplicación ni devolver al usuario al inicio
-    // mientras está seleccionando fotos o rellenando un formulario.
+    // INITIAL_SESSION cubre la sesión ya guardada y SIGNED_IN los accesos nuevos.
+    // No consultamos getSession() en paralelo: eso provocaba dos showApp()
+    // simultáneos y podía devolver al usuario al modo visitante/pantalla inicial.
     if (currentUser?.id === session.user.id) return;
-    if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || !currentUser) {
+    if (event === "INITIAL_SESSION" || event === "SIGNED_IN") {
       showApp(session.user);
     }
   } else if (event === "SIGNED_OUT") {
@@ -398,6 +399,4 @@ supabase.auth.onAuthStateChange((event,session) => {
     $("auth-screen").classList.remove("hidden");
   }
 });
-const {data:{session}} = await supabase.auth.getSession();
-if (session?.user) await showApp(session.user);
 updateCounter();
