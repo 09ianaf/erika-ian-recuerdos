@@ -79,6 +79,29 @@ function showScreen(name) {
 }
 document.querySelectorAll("[data-screen]").forEach(el => el.addEventListener("click", () => showScreen(el.dataset.screen)));
 
+const helpSearch = $("help-search");
+if (helpSearch) {
+  const filterHelp = () => {
+    const term = helpSearch.value.trim().toLocaleLowerCase("es");
+    const cards = [...document.querySelectorAll(".help-guide-card")];
+    const faqs = [...document.querySelectorAll(".help-faq-item")];
+    let visible = 0;
+    cards.forEach(card => {
+      const match = !term || card.textContent.toLocaleLowerCase("es").includes(term);
+      card.hidden = !match;
+      if (match) visible++;
+    });
+    faqs.forEach(item => {
+      const match = !term || item.textContent.toLocaleLowerCase("es").includes(term);
+      item.hidden = !match;
+      if (match) visible++;
+    });
+    $("help-search-empty")?.classList.toggle("hidden", !term || visible > 0);
+  };
+  helpSearch.addEventListener("input", filterHelp);
+}
+
+
 $("logout").addEventListener("click", async () => { closeMenu(); await supabase.auth.signOut(); });
 
 function updateCounter() {
