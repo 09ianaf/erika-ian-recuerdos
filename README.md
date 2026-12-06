@@ -8,16 +8,18 @@ Primera versión de la web de recuerdos.
 - `app.js`: inicio de sesión, contador, galería, diario y panel de administración.
 - `supabase.js`: conexión (faltan los datos públicos del proyecto).
 - `supabase.sql`: tablas y reglas de seguridad para Supabase.
+- `folders-migration.sql`: mejora para crear carpetas, fechas, ubicaciones y asociar fotos/vídeos.
 
 ## Antes de usarla
 1. Crea un proyecto en Supabase.
 2. En **SQL Editor**, ejecuta el contenido de `supabase.sql`.
-3. En **Project Settings → API**, copia el Project URL y la clave **anon/public**.
-4. Pega esos dos valores en `supabase.js`. Nunca pegues aquí una clave `service_role`.
-5. Publica la web con GitHub Pages.
-6. Regístrate desde la web con tu correo.
-7. En Supabase → Table Editor → SQL Editor, activa tu cuenta como administrador con la consulta comentada al final de `supabase.sql`, sustituyendo el correo por el tuyo.
-8. Erika puede crear su cuenta; después activa su perfil como usuario normal con la consulta indicada en el mismo archivo.
+3. Después ejecuta también `folders-migration.sql` para activar las carpetas. Si ya tenías la web configurada, ejecuta únicamente este segundo archivo.
+4. En **Project Settings → API**, copia el Project URL y la clave **anon/public**.
+5. Pega esos dos valores en `supabase.js`. Nunca pegues aquí una clave `service_role`.
+6. Publica la web con GitHub Pages.
+7. Regístrate desde la web con tu correo.
+8. En Supabase → Table Editor → SQL Editor, activa tu cuenta como administrador con la consulta comentada al final de `supabase.sql`, sustituyendo el correo por el tuyo.
+9. Erika puede crear su cuenta; después activa su perfil como usuario normal con la consulta indicada en el mismo archivo.
 
 Las cuentas nuevas quedan pendientes de aprobación. Solo el administrador puede añadir recuerdos.
 
