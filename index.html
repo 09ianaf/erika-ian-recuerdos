@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="./styles.css?v=folder-photo-admin-6">
+  <link rel="stylesheet" href="./styles.css?v=plans-together-1">
 </head>
 <body>
   <div id="auth-screen" class="auth-screen">
@@ -63,6 +63,7 @@
       <button class="menu-link" type="button" data-screen="photos">▧ <span>Fotos y vídeos</span></button>
       <button class="menu-link" type="button" data-screen="diary">✎ <span>Diario</span></button>
       <button class="menu-link" type="button" data-screen="map">⌖ <span>Nuestro mapa</span></button>
+      <button class="menu-link" type="button" data-screen="plans">♡ <span>Planes juntos</span></button>
       <div class="menu-divider"></div>
       <button id="admin-menu-action" class="menu-link" type="button">✧ <span>Modo administrador</span></button>
       <button id="visitor-menu-action" class="menu-link hidden" type="button">♡ <span>Ver como visitante</span></button>
@@ -110,6 +111,53 @@
       <p id="map-hint" class="map-hint">Los lugares que guardéis aparecerán marcados en el mapa. ♡</p>
     </section>
 
+
+    <section id="screen-plans" class="screen content-screen hidden">
+      <div class="section-heading"><div><p class="eyebrow">COSAS QUE NOS QUEDAN POR VIVIR</p><h2>Planes juntos</h2></div><span class="section-mark">04</span></div>
+      <p class="section-intro">Un rinconcito para guardar los lugares que queremos conocer y los planes que queremos hacer.</p>
+
+      <div id="plans-folders" class="plans-folder-grid">
+        <button class="plans-folder-card" type="button" data-plans-open="map">
+          <span class="plans-folder-icon">⌖</span><strong>Mapa</strong>
+          <span>Guarda los lugares a los que te gustaría que fuéramos.</span>
+          <small>Abrir mapa →</small>
+        </button>
+        <button class="plans-folder-card" type="button" data-plans-open="list">
+          <span class="plans-folder-icon">♡</span><strong>Planes juntos</strong>
+          <span>Ideas, citas y cosas que queremos hacer.</span>
+          <small>Ver nuestros planes →</small>
+        </button>
+      </div>
+
+      <section id="plans-map-view" class="plans-subview hidden">
+        <div class="plans-subview-heading"><button class="plans-back" type="button" data-plans-back>← Volver</button><div><p class="eyebrow">LUGARES POR DESCUBRIR</p><h3>Nuestro mapa de viajes</h3></div></div>
+        <p class="section-intro">Pulsa en el mapa donde te gustaría ir y guarda el lugar con una nota.</p>
+        <div id="plans-map" aria-label="Mapa de lugares a los que queremos ir"></div>
+        <p id="plans-map-hint" class="map-hint">Toca un punto del mapa para añadir un destino. ♡</p>
+        <form id="plans-place-form" class="plans-editor hidden">
+          <h4 id="plans-place-form-title">Añadir un destino</h4>
+          <div class="form-row"><div><label for="plans-place-title">¿A dónde queremos ir?</label><input id="plans-place-title" maxlength="100" required placeholder="Ej. París, Francia"></div><div><label for="plans-place-location">Lugar o dirección (opcional)</label><input id="plans-place-location" maxlength="160" placeholder="Centro de París"></div></div>
+          <label for="plans-place-note">Nota (opcional)</label><textarea id="plans-place-note" rows="2" maxlength="600" placeholder="Qué te gustaría hacer allí..."></textarea>
+          <div class="form-actions"><button class="primary-btn" id="plans-place-save" type="submit">Guardar lugar ♡</button><button class="secondary-btn hidden" id="plans-place-cancel" type="button">Cancelar</button></div>
+          <p id="plans-place-message" class="notice" aria-live="polite"></p>
+        </form>
+        <div id="plans-place-list" class="plans-place-list"></div>
+      </section>
+
+      <section id="plans-list-view" class="plans-subview hidden">
+        <div class="plans-subview-heading"><button class="plans-back" type="button" data-plans-back>← Volver</button><div><p class="eyebrow">UNA LISTA DE ILUSIONES</p><h3>Planes que queremos hacer</h3></div></div>
+        <form id="plans-note-form" class="plans-editor">
+          <h4 id="plans-note-form-title">Añadir un plan</h4>
+          <label for="plans-note-title">Nombre del plan</label><input id="plans-note-title" maxlength="100" required placeholder="Ej. Ver juntos el atardecer en la playa">
+          <label for="plans-note-description">Detalles o notas (opcional)</label><textarea id="plans-note-description" rows="3" maxlength="1000" placeholder="Ideas, fechas, cosas que necesitamos recordar..."></textarea>
+          <div class="form-actions"><button class="primary-btn" id="plans-note-save" type="submit">Guardar plan ♡</button><button class="secondary-btn hidden" id="plans-note-cancel" type="button">Cancelar</button></div>
+          <p id="plans-note-message" class="notice" aria-live="polite"></p>
+        </form>
+        <div class="plans-list-heading"><h4>Nuestra lista</h4><span id="plans-progress">0 planes completados</span></div>
+        <div id="plans-note-list" class="plans-note-list"><p class="empty-state">Todavía no hay planes. Añadid el primero. ♡</p></div>
+      </section>
+    </section>
+
     <section id="screen-admin" class="screen content-screen hidden">
       <div class="section-heading"><div><p class="eyebrow">VUESTRO ESPACIO</p><h2>Administrar recuerdos</h2></div><span class="admin-label">ADMIN</span></div>
       <form id="memory-form" class="memory-form">
@@ -138,5 +186,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script type="module" src="./app.js?v=admin-folder-sync-7"></script>
   <script type="module" src="./folder-manager.js?v=admin-folder-sync-7"></script>
+  <script type="module" src="./plans-together.js?v=plans-together-1"></script>
 </body>
 </html>
