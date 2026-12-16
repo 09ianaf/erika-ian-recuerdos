@@ -153,6 +153,15 @@ $("widget-photo-clear")?.addEventListener("click", async () => {
   $("widget-photo-select").value = ""; $("widget-photo-save").click();
 });
 
+supabase.channel("couple-widgets-live")
+  .on("postgres_changes", { event: "*", schema: "public", table: "couple_widget_settings" }, async payload => {
+    const photoId = payload.new?.photo_memory_id ?? null;
+    const select = $("widget-photo-select");
+    if (select) select.value = photoId ? String(photoId) : "";
+    await renderWidgetPhoto(photoId);
+  })
+  .subscribe();
+
 function updateCounter() {
   const start = new Date(2023, 10, 2);
   const now = new Date();
