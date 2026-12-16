@@ -70,6 +70,7 @@ function showScreen(name) {
   target.classList.remove("hidden");
   document.querySelectorAll(".menu-link[data-screen]").forEach(b => b.classList.toggle("active", b.dataset.screen === name));
   closeMenu();
+  if (location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
   window.scrollTo({top:0,behavior:"instant"});
   if (name === "map") {
     ensureMap();
@@ -458,7 +459,9 @@ async function showApp(user) {
     $("app").classList.remove("hidden");
     $("preview-banner").classList.toggle("hidden", !isAdmin || !visitorPreview);
     updateAdminControls();
-    showScreen("home");
+    const requestedScreen = location.hash.slice(1);
+    const allowedScreens = ["home","photos","diary","map","plans","widgets","help","admin"];
+    showScreen(allowedScreens.includes(requestedScreen) ? requestedScreen : "home");
     updateCounter();
     await loadMemories();
     await loadCoupleWidgets();
