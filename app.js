@@ -461,6 +461,7 @@ async function showApp(user) {
     showScreen("home");
     updateCounter();
     await loadMemories();
+    await loadCoupleWidgets();
     if (map) renderMapMarkers();
   } catch (error) {
     await supabase.auth.signOut();
