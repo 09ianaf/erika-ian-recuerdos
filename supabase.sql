@@ -318,7 +318,7 @@ on public.couple_plans(completed, created_at desc);
 -- =========================================================
 create table if not exists public.couple_widget_settings (
   id smallint primary key default 1 check (id = 1),
-  photo_memory_id uuid references public.memories(id) on delete set null,
+  photo_memory_id bigint references public.memories(id) on delete set null,
   updated_at timestamptz not null default now()
 );
 
@@ -333,3 +333,17 @@ for all to authenticated using (public.is_active_member()) with check (public.is
 insert into public.couple_widget_settings (id) values (1) on conflict (id) do nothing;
 
 -- FIN: incluye también la configuración compartida de Widgets.
+
+-- Sincronizar en directo la foto elegida para los dos miembros.
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'couple_widget_settings'
+  ) then
+    alter publication supabase_realtime add table public.couple_widget_settings;
+  end if;
+end;
+$$;
