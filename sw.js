@@ -1,4 +1,4 @@
-const CACHE_NAME = "erika-ian-shell-v1";
+const CACHE_NAME = "erika-ian-shell-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,9 +8,9 @@ const APP_SHELL = [
   "./folder-manager.js",
   "./plans-together.js",
   "./manifest.json",
-  "./icons/icon-180.png",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png"
+  "./icons/icon-512.jpg",
+  "./icons/icon-512.jpg",
+  "./icons/icon-512.jpg"
 ];
 
 self.addEventListener("install", event => {
