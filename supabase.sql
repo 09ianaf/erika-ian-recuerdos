@@ -311,4 +311,25 @@ create index if not exists couple_plans_completed_created_idx
 on public.couple_plans(completed, created_at desc);
 
 -- FIN: perfiles, recuerdos, almacenamiento, carpetas y Planes juntos.
-\n\n-- =========================================================\n-- 12. Widgets compartidos de Erika e Ian\n-- =========================================================\ncreate table if not exists public.couple_widget_settings (\n  id smallint primary key default 1 check (id = 1),\n  photo_memory_id uuid references public.memories(id) on delete set null,\n  updated_at timestamptz not null default now()\n);\n\nalter table public.couple_widget_settings enable row level security;\ngrant select, insert, update on public.couple_widget_settings to authenticated;\ndrop policy if exists "active members read couple widgets" on public.couple_widget_settings;\ncreate policy "active members read couple widgets" on public.couple_widget_settings\nfor select to authenticated using (public.is_active_member());\ndrop policy if exists "active members manage couple widgets" on public.couple_widget_settings;\ncreate policy "active members manage couple widgets" on public.couple_widget_settings\nfor all to authenticated using (public.is_active_member()) with check (public.is_active_member());\ninsert into public.couple_widget_settings (id) values (1) on conflict (id) do nothing;\n\n-- FIN: incluye también la configuración compartida de Widgets.\n
+
+
+-- =========================================================
+-- 12. Widgets compartidos de Erika e Ian
+-- =========================================================
+create table if not exists public.couple_widget_settings (
+  id smallint primary key default 1 check (id = 1),
+  photo_memory_id uuid references public.memories(id) on delete set null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.couple_widget_settings enable row level security;
+grant select, insert, update on public.couple_widget_settings to authenticated;
+drop policy if exists "active members read couple widgets" on public.couple_widget_settings;
+create policy "active members read couple widgets" on public.couple_widget_settings
+for select to authenticated using (public.is_active_member());
+drop policy if exists "active members manage couple widgets" on public.couple_widget_settings;
+create policy "active members manage couple widgets" on public.couple_widget_settings
+for all to authenticated using (public.is_active_member()) with check (public.is_active_member());
+insert into public.couple_widget_settings (id) values (1) on conflict (id) do nothing;
+
+-- FIN: incluye también la configuración compartida de Widgets.
