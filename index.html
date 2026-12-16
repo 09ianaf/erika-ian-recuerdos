@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="./styles.css?v=help-center-4">
+  <link rel="stylesheet" href="./styles.css?v=widgets-1">
 </head>
 <body>
   <div id="auth-screen" class="auth-screen">
@@ -71,6 +71,7 @@
       <button class="menu-link" type="button" data-screen="diary">✎ <span>Diario</span></button>
       <button class="menu-link" type="button" data-screen="map">⌖ <span>Nuestro mapa</span></button>
       <button class="menu-link" type="button" data-screen="plans">♡ <span>Planes juntos</span></button>
+      <button class="menu-link" type="button" data-screen="widgets">▦ <span>Widgets</span></button>
       <button class="menu-link" type="button" data-screen="help">? <span>Modo de ayuda</span></button>
       <div class="menu-divider"></div>
       <button id="admin-menu-action" class="menu-link" type="button">✧ <span>Modo administrador</span></button>
@@ -164,6 +165,23 @@
         <div class="plans-list-heading"><h4>Nuestra lista</h4><span id="plans-progress">0 planes completados</span></div>
         <div id="plans-note-list" class="plans-note-list"><p class="empty-state">Todavía no hay planes. Añadid el primero. ♡</p></div>
       </section>
+    </section>
+
+
+
+    <section id="screen-widgets" class="screen content-screen hidden">
+      <div class="section-heading"><div><p class="eyebrow">PEQUEÑOS DETALLES EN VUESTRA PANTALLA</p><h2>Nuestros widgets</h2></div><span class="section-mark">05</span></div>
+      <p class="section-intro">Elegid qué queréis tener siempre a mano. Los cambios se comparten entre las dos cuentas.</p>
+      <div class="widgets-grid">
+        <article class="couple-widget days-widget"><p class="widget-kicker">DESDE EL 2 DE NOVIEMBRE DE 2023</p><div class="widget-days-number" id="widget-days-count">—</div><h3>días juntos</h3><p class="widget-footer">Y cada día, una historia más. ♡</p></article>
+        <article class="couple-widget photo-widget"><div class="photo-widget-frame" id="widget-photo-frame"><div class="widget-photo-empty">Vuestra foto favorita aparecerá aquí ♡</div></div><p class="widget-photo-caption" id="widget-photo-caption">Un recuerdo nuestro</p></article>
+      </div>
+      <div class="widget-settings"><div><p class="eyebrow">PERSONALIZAR</p><h3>Foto del widget</h3><p>Selecciona una fotografía que ya esté guardada en Fotos y vídeos o dentro de una carpeta.</p></div>
+        <label for="widget-photo-select">Elegir fotografía</label><select id="widget-photo-select"><option value="">Cargando fotografías...</option></select>
+        <div class="form-actions"><button type="button" class="primary-btn" id="widget-photo-save">Guardar fotografía ♡</button><button type="button" class="secondary-btn" id="widget-photo-clear">Quitar fotografía</button></div>
+        <p id="widget-message" class="notice" aria-live="polite"></p>
+      </div>
+      <p class="widget-note">Estos widgets se muestran dentro de la web. Puedes añadir un acceso directo a esta sección en la pantalla de inicio del móvil; no son widgets nativos del escritorio del teléfono.</p>
     </section>
 
     <section id="screen-help" class="screen content-screen hidden">
@@ -271,7 +289,7 @@
     <footer><span>Hecho con cariño</span><b>Erika & Ian ♡</b><span>Desde 02·11·2023</span></footer>
   </main>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script type="module" src="./app.js?v=plans-screen-event-8"></script>
+  <script type="module" src="./app.js?v=widgets-1"></script>
   <script type="module" src="./folder-manager.js?v=admin-folder-sync-7"></script>
   <script type="module" src="./plans-together.js?v=plans-together-2"></script>
   <script>
