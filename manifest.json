@@ -15,9 +15,15 @@
   "theme_color": "#f8f1ed",
   "icons": [
     {
-      "src": "./icons/icon-512.jpg",
-      "sizes": "192x192 512x512",
-      "type": "image/jpeg",
+      "src": "./icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
