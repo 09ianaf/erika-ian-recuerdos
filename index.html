@@ -4,6 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f1ed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Erika y Ian ♡">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <meta name="description" content="Nuestro pequeño universo: recuerdos de Erika e Ian.">
   <title>Erika & Ian — Nuestro pequeño universo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -267,5 +274,12 @@
   <script type="module" src="./app.js?v=plans-screen-event-8"></script>
   <script type="module" src="./folder-manager.js?v=admin-folder-sync-7"></script>
   <script type="module" src="./plans-together.js?v=plans-together-2"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(error => console.error("No se pudo registrar la aplicación:", error));
+      });
+    }
+  </script>
 </body>
 </html>
