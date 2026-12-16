@@ -76,6 +76,7 @@ function showScreen(name) {
     setTimeout(() => map?.invalidateSize(), 120);
   }
   window.dispatchEvent(new CustomEvent("app:screen-change", { detail: { name } }));
+  if (name === "widgets") { const count = $("widget-days-count"); if (count) count.textContent = totalRelationshipDays().toLocaleString("es-ES"); }
 }
 document.querySelectorAll("[data-screen]").forEach(el => el.addEventListener("click", () => showScreen(el.dataset.screen)));
 
@@ -104,7 +105,55 @@ if (helpSearch) {
 
 $("logout").addEventListener("click", async () => { closeMenu(); await supabase.auth.signOut(); });
 
-function totalRelationshipDays() {\n  const start = new Date(2023, 10, 2);\n  const now = new Date();\n  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());\n  return Math.max(0, Math.floor((today - start) / 86400000));\n}\n\nasync function loadCoupleWidgets() {\n  const count = $("widget-days-count");\n  if (count) count.textContent = totalRelationshipDays().toLocaleString("es-ES");\n  const select = $("widget-photo-select");\n  if (!select) return;\n  const photos = memories.filter(m => m.kind === "photo" && m.image_url);\n  select.innerHTML = `<option value="">Selecciona una fotografía...</option>` + photos.map(m => `<option value="${escapeAttr(m.id)}">${escapeHtml(m.title || "Fotografía")} · ${escapeHtml(formatDate(m.memory_date))}</option>`).join("");\n  const { data, error } = await supabase.from("couple_widget_settings").select("photo_memory_id").eq("id", 1).maybeSingle();\n  if (error) { message("widget-message", "No se pudo cargar la configuración. Ejecutad el nuevo SQL de widgets en Supabase."); return; }\n  if (data?.photo_memory_id && photos.some(m => String(m.id) === String(data.photo_memory_id))) {\n    select.value = data.photo_memory_id;\n    await renderWidgetPhoto(data.photo_memory_id);\n  } else { await renderWidgetPhoto(null); }\n}\n\nasync function renderWidgetPhoto(memoryId) {\n  const frame = $("widget-photo-frame");\n  const caption = $("widget-photo-caption");\n  if (!frame) return;\n  const memory = memories.find(m => String(m.id) === String(memoryId));\n  if (!memory?.image_url) { frame.innerHTML = `<div class="widget-photo-empty">Vuestra foto favorita aparecerá aquí ♡</div>`; caption.textContent = "Un recuerdo nuestro"; return; }\n  const { data, error } = await supabase.storage.from("memory-photos").createSignedUrl(memory.image_url, 3600);\n  if (error || !data?.signedUrl) { frame.innerHTML = `<div class="widget-photo-empty">No se ha podido cargar esta foto.</div>`; return; }\n  frame.innerHTML = `<img src="${escapeAttr(data.signedUrl)}" alt="${escapeAttr(memory.title || "Recuerdo de Erika e Ian")}">`;\n  caption.textContent = memory.title || "Un recuerdo nuestro ♡";\n}\n\n$("widget-photo-save")?.addEventListener("click", async () => {\n  const button = $("widget-photo-save"); button.disabled = true; message("widget-message", "Guardando...");\n  try {\n    const photoId = $("widget-photo-select").value || null;\n    const { error } = await supabase.from("couple_widget_settings").upsert({ id: 1, photo_memory_id: photoId, updated_at: new Date().toISOString() }, { onConflict: "id" });\n    if (error) throw error;\n    await renderWidgetPhoto(photoId); message("widget-message", "Fotografía actualizada para los dos. ♡");\n  } catch (error) { message("widget-message", error.message || "No se pudo guardar la fotografía."); }\n  finally { button.disabled = false; }\n});\n$("widget-photo-clear")?.addEventListener("click", async () => {\n  $("widget-photo-select").value = ""; $("widget-photo-save").click();\n});\n\nfunction updateCounter() {
+function totalRelationshipDays() {
+  const start = new Date(2023, 10, 2);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.max(0, Math.floor((today - start) / 86400000));
+}
+
+async function loadCoupleWidgets() {
+  const count = $("widget-days-count");
+  if (count) count.textContent = totalRelationshipDays().toLocaleString("es-ES");
+  const select = $("widget-photo-select");
+  if (!select) return;
+  const photos = memories.filter(m => m.kind === "photo" && m.image_url);
+  select.innerHTML = `<option value="">Selecciona una fotografía...</option>` + photos.map(m => `<option value="${escapeAttr(m.id)}">${escapeHtml(m.title || "Fotografía")} · ${escapeHtml(formatDate(m.memory_date))}</option>`).join("");
+  const { data, error } = await supabase.from("couple_widget_settings").select("photo_memory_id").eq("id", 1).maybeSingle();
+  if (error) { message("widget-message", "No se pudo cargar la configuración. Ejecutad el nuevo SQL de widgets en Supabase."); return; }
+  if (data?.photo_memory_id && photos.some(m => String(m.id) === String(data.photo_memory_id))) {
+    select.value = data.photo_memory_id;
+    await renderWidgetPhoto(data.photo_memory_id);
+  } else { await renderWidgetPhoto(null); }
+}
+
+async function renderWidgetPhoto(memoryId) {
+  const frame = $("widget-photo-frame");
+  const caption = $("widget-photo-caption");
+  if (!frame) return;
+  const memory = memories.find(m => String(m.id) === String(memoryId));
+  if (!memory?.image_url) { frame.innerHTML = `<div class="widget-photo-empty">Vuestra foto favorita aparecerá aquí ♡</div>`; caption.textContent = "Un recuerdo nuestro"; return; }
+  const { data, error } = await supabase.storage.from("memory-photos").createSignedUrl(memory.image_url, 3600);
+  if (error || !data?.signedUrl) { frame.innerHTML = `<div class="widget-photo-empty">No se ha podido cargar esta foto.</div>`; return; }
+  frame.innerHTML = `<img src="${escapeAttr(data.signedUrl)}" alt="${escapeAttr(memory.title || "Recuerdo de Erika e Ian")}">`;
+  caption.textContent = memory.title || "Un recuerdo nuestro ♡";
+}
+
+$("widget-photo-save")?.addEventListener("click", async () => {
+  const button = $("widget-photo-save"); button.disabled = true; message("widget-message", "Guardando...");
+  try {
+    const photoId = $("widget-photo-select").value || null;
+    const { error } = await supabase.from("couple_widget_settings").upsert({ id: 1, photo_memory_id: photoId, updated_at: new Date().toISOString() }, { onConflict: "id" });
+    if (error) throw error;
+    await renderWidgetPhoto(photoId); message("widget-message", "Fotografía actualizada para los dos. ♡");
+  } catch (error) { message("widget-message", error.message || "No se pudo guardar la fotografía."); }
+  finally { button.disabled = false; }
+});
+$("widget-photo-clear")?.addEventListener("click", async () => {
+  $("widget-photo-select").value = ""; $("widget-photo-save").click();
+});
+
+function updateCounter() {
   const start = new Date(2023, 10, 2);
   const now = new Date();
   let years = now.getFullYear() - start.getFullYear();
